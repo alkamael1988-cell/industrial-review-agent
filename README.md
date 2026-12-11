@@ -10,8 +10,11 @@ Built by Eng. Omar Kamel (industrial factories & projects consultant) for
 the Archil Holiday Hackathon and Merry Shipmas, December 2026. One project,
 two submissions: v0.1 here first, then developed further.
 
-> Status: **v0.2 local, submission-ready — not yet published.** Nothing in this repo
-> is public until the owner approves it.
+> Status: **v0.2 — Archil submission complete (2026-12-11).** Live run on
+> Archil verified, this repository is public, demo video:
+> https://youtu.be/1tcSnOcvDIM · X entry:
+> https://x.com/amros4567/status/2131438183162192263
+> Next: Merry Shipmas development (Dec 12–20).
 
 ## Why
 
@@ -93,11 +96,13 @@ details: [docs/ARCHIL.md](docs/ARCHIL.md).
 - [x] Live run on Archil (2026-12-11): disk created in aws-us-east-1,
       5 files uploaded, exec exit 0, both examples PASS, reports on disk
       — evidence in [docs/ARCHIL_RUN.md](docs/ARCHIL_RUN.md)
-- [ ] Public GitHub repository (owner approval required before publishing)
-- [ ] YouTube demo video — script: [docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md)
-- [ ] X post linking repo + video (@archildata, #ArchilHolidayHack) —
-      draft: [docs/X_POST.md](docs/X_POST.md)
-- [ ] Full checklist: [docs/SUBMISSION_CHECKLIST.md](docs/SUBMISSION_CHECKLIST.md)
+- [x] Public GitHub repository:
+      https://github.com/alkamael1988-cell/industrial-review-agent
+- [x] YouTube demo video (unlisted): https://youtu.be/1tcSnOcvDIM —
+      script: [docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md)
+- [x] X post linking repo + video (@archildata, #ArchilHolidayHack):
+      https://x.com/amros4567/status/2131438183162192263
+- [x] Full checklist: [docs/SUBMISSION_CHECKLIST.md](docs/SUBMISSION_CHECKLIST.md)
 - [ ] Merry Shipmas: read project files, extract gaps/conflicts, launch page
 
 ## Limits
