@@ -115,3 +115,8 @@ engineer.
 **Matcher Pro TV** — an Android TV / Google TV launcher by Eng. Omar Kamel,
 published for everyone to benefit from:
 https://github.com/alkamael1988-cell/matcher-pro-tv
+
+**Mizan Health** — connects any Google Health / Health Connect device and presents your health beautifully, by Eng. Omar Kamel:
+https://github.com/alkamael1988-cell/mizan-health
+
+
