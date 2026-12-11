@@ -21,18 +21,15 @@ Asia/Riyadh.** Official requirements: https://archil.com/holiday-hackathon
       135.70/200), reports persisted on the disk — evidence in
       ARCHIL_RUN.md; README "How it uses Archil" updated
 
-## Needs Omar
-- [ ] Approve publishing the code publicly (nothing is public yet)
-- [ ] Record + upload the YouTube demo (script in VIDEO_SCRIPT.md)
-- [ ] Post on X from @amros4567 with real repo + video links
-
-## Then, in order
-- [ ] Create public GitHub repo `alkamael1988-cell/industrial-review-agent`,
-      push, verify README renders and clone-and-run works
-- [ ] Upload video (public or unlisted), copy link
-- [ ] Replace placeholder links in X_POST.md, post, tag @archildata,
-      add #ArchilHolidayHack — before the deadline
-- [ ] Screenshot the live post as proof of entry
+## Submission complete (2026-12-11, ahead of deadline)
+- [x] Omar approved publishing the code publicly
+- [x] Public GitHub repo:
+      https://github.com/alkamael1988-cell/industrial-review-agent
+- [x] YouTube demo uploaded (unlisted) to KAMEL ENG OMAR:
+      https://youtu.be/1tcSnOcvDIM
+- [x] X post live from @amros4567 with repo + video links, @archildata,
+      #ArchilHolidayHack:
+      https://x.com/amros4567/status/2131438183162192263
 
 ## After Archil
 - [ ] Merry Shipmas (Dec 12–20): read free-form project files, extract
