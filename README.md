@@ -109,3 +109,9 @@ details: [docs/ARCHIL.md](docs/ARCHIL.md).
 
 Preliminary review aid only. Final design remains with the responsible
 engineer.
+
+## Related project by the author
+
+**Matcher Pro TV** — an Android TV / Google TV launcher by Eng. Omar Kamel,
+published for everyone to benefit from:
+https://github.com/alkamael1988-cell/matcher-pro-tv
