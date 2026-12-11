@@ -1,0 +1,23 @@
+{
+    "schemaVersion": 1,
+    "name": "Regression example (comparison only)",
+    "mode": "AUTO",
+    "loads": {
+        "DL": {"fx": 0.0, "fy": 325.133, "fz": 0.0, "mx": 0.0, "my": 0.0, "mz": 0.0},
+        "CL": {"fx": 0.0, "fy": 30.641, "fz": 0.0, "mx": 0.0, "my": 0.0, "mz": 0.0},
+        "LL": {"fx": 0.0, "fy": 508.356, "fz": 0.0, "mx": 0.0, "my": 0.0, "mz": 0.0},
+        "LR": {"fx": 0.0, "fy": 0.014, "fz": 0.0, "mx": 0.0, "my": 0.0, "mz": 0.0}
+    },
+    "combinations": [],
+    "clConfirmedDeadType": true,
+    "bMm": 2550.0, "lMm": 2550.0, "hMm": 500.0,
+    "pedestalBMm": 650.0, "pedestalLMm": 650.0,
+    "pedestalOffsetXMm": 0.0, "pedestalOffsetZMm": 0.0,
+    "coverMm": 75.0, "barDiaXMm": 16.0, "barDiaZMm": 16.0,
+    "qaKpa": 170.0, "pressureBasis": "GROSS",
+    "foundingDepthMm": 1000.0, "gammaSoilKnM3": 18.0, "gammaConcreteKnM3": 24.0,
+    "frictionMu": 0.45, "requiredFsSliding": 1.5, "requiredFsOverturning": 1.5,
+    "allowPartialContact": false,
+    "fcMpa": 30.0, "fyMpa": 410.0, "lambdaConcrete": 1.0,
+    "codeBasis": "ACI 318-19 / ASCE 7-16 load factors (review; SBC edition to be confirmed by engineer)"
+}
