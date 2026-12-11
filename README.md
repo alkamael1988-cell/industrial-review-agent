@@ -10,11 +10,29 @@ Built by Eng. Omar Kamel (industrial factories & projects consultant) for
 the Archil Holiday Hackathon and Merry Shipmas, December 2026. One project,
 two submissions: v0.1 here first, then developed further.
 
-> Status: **v0.2 — Archil submission complete (2026-12-11).** Live run on
-> Archil verified, this repository is public, demo video:
+> Status: **v0.3 — independent validation pack applied (2026-12-12).**
+> Archil submission complete (2026-12-11), live run verified, demo video:
 > https://youtu.be/1tcSnOcvDIM · X entry:
 > https://x.com/amros4567/status/2131438183162192263
 > Next: Merry Shipmas development (Dec 12–20).
+>
+> **Validation (2026-12-12):** the owner's independent hand-calculation
+> pack (RC-01…03, ST-00…05, EXT-01) was run on the current engine first,
+> the baseline recorded as-is, then the engine fixed to match hand
+> calculations within the pack tolerances (118 checks, 0 failures):
+> partial-contact (uniaxial and biaxial) pressure solved with equilibrium,
+> uplift never converted to bearing via `abs()`, moment transfer
+> `Mbase = M + r × F`, missing input ≠ zero, MANUAL size never silently
+> changed. Full before/after table: [docs/VALIDATION.md](docs/VALIDATION.md).
+> Matching hand calculations is **not** a design approval or a claim of
+> SBC/ACI compliance for construction.
+>
+> Footing Design Pro (the engine's home) was rebuilt with a dark
+> full-screen Arabic/English UI for desktop and mobile — project/code →
+> materials/soil → dimensions → loads → results/checks → PDF report,
+> SBC/ACI switch, JSON save/open. The owner describes it as the first of
+> its kind for steel-structure footing loads (owner's claim, not
+> independently verified).
 
 ## Why
 
@@ -33,7 +51,7 @@ python3 -m industrial_review_agent examples/regression.json
 python3 -m industrial_review_agent examples/warehouse-wind.json --summary
 python3 -m industrial_review_agent examples/regression.json --json
 python3 -m industrial_review_agent examples/regression.json -o reports/out.md
-python3 -m unittest discover -s tests -v            # 10 tests
+python3 -m unittest discover -s tests -v            # 13 tests
 ```
 
 Exit code is `0` only when the overall result is `PASS`.
@@ -82,9 +100,12 @@ calls; a live run needs your own `ARCHIL_API_KEY`/`ARCHIL_REGION`.
 
 **Live run verified 2026-12-11:** disk `industrial-review-agent`
 created in `aws-us-east-1`, 5 payload files uploaded, exec exit code 0,
-both examples PASS on Archil (regression AUTO 2250×2650×500 mm,
+both examples PASS on Archil at that time (regression AUTO 2250×2650×500 mm,
 qmax 165.29/170 kPa; warehouse wind MANUAL 2600×2600×600 mm,
-bearing 135.70/200 kPa), reports persisted on the disk.
+bearing 135.70/200 kPa), reports persisted on the disk. Note: after the
+2026-12-12 validation fixes (correct moment sign), the same warehouse
+input now gives qmax 145.83 kPa and NOT_VERIFIED (top steel) instead of
+PASS; regression is unchanged at 165.29 kPa PASS.
 Evidence: [docs/ARCHIL_RUN.md](docs/ARCHIL_RUN.md) ·
 details: [docs/ARCHIL.md](docs/ARCHIL.md).
 
@@ -116,7 +137,6 @@ engineer.
 published for everyone to benefit from:
 https://github.com/alkamael1988-cell/matcher-pro-tv
 
-**Mizan Health** — connects any Google Health / Health Connect device and presents your health beautifully, by Eng. Omar Kamel:
+**Mizan Health** — connects any Google Health / Health Connect device and
+presents your health beautifully, by Eng. Omar Kamel:
 https://github.com/alkamael1988-cell/mizan-health
-
-
