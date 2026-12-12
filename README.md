@@ -31,14 +31,17 @@ the included runner was re-run on 2026-12-12 and gives 119 assertions,
 > Matching hand calculations is **not** a design approval or a claim of
 > SBC/ACI compliance for construction.
 >
-> **Update (2026-12-12 late, Footing Design Pro desktop 1.3.0 / mobile 2.3.0):**
+> **Update (2026-12-12 late, Footing Design Pro desktop 1.3.0 / mobile 2.3.1):**
 > the overall verdict is now **NOT VERIFIED** whenever settlement and
 > groundwater have not been verified (engineer attestation + reference
 > required to close them); PASS applies to the computed checks only,
 > shown separately. In **MANUAL** mode the entered dimensions are fixed —
 > Calculate never rewrites them; any corrected size is a separate,
 > unapplied suggestion (auto-correction stays in AUTO only). Verified:
-> verdict/MANUAL tests 28/28, validation 119/119, Python agent tests 39/39.
+> verdict/MANUAL tests 28/28, validation 119/119, Python agent tests 39/39,
+> preset-card numbers verified against the engine 26/26 (mobile 2.3.1).
+> Both apps ship in this package under `footing-apps/` with matching
+> verification evidence in `validation-evidence/`.
 >
 > Footing Design Pro (the engine's home) was rebuilt with a dark
 > full-screen Arabic/English UI for desktop and mobile — project/code →
