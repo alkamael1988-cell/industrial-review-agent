@@ -13,7 +13,7 @@ two submissions: v0.1 here first, then developed further.
 > Status: **v0.3 — independent validation pack applied (2026-12-12).**
 > Archil submission complete (2026-12-11), live run verified, demo video:
 > https://youtu.be/shff-U0YcTk · X entry:
-> https://x.com/amros4567/status/2131438183162192263
+> https://x.com/amros4567/status/2131545836127473709
 > Next: Merry Shipmas development (Dec 12–20).
 >
 > **Validation (2026-12-12):** the owner's independent hand-calculation
@@ -26,6 +26,14 @@ two submissions: v0.1 here first, then developed further.
 > changed. Full before/after table: [docs/VALIDATION.md](docs/VALIDATION.md).
 > Matching hand calculations is **not** a design approval or a claim of
 > SBC/ACI compliance for construction.
+>
+> **Update (2026-12-12, desktop 1.2.0 / mobile 2.2.0):** calculation
+> runs only when **Calculate** is pressed (top bar: “parameters changed —
+> press Calculate”), so typing never freezes; and dimensions are
+> auto-corrected with the **minimum increase** until a full **PASS**,
+> showing from/to size and the blocking check. Screenshot case qa=100:
+> 3450×2650×600 PASS; manual 3300×2800 corrected by +50 mm only.
+> Details: [docs/FOOTING-FIXES-2026-12-12.md](docs/FOOTING-FIXES-2026-12-12.md).
 >
 > Footing Design Pro (the engine's home) was rebuilt with a dark
 > full-screen Arabic/English UI for desktop and mobile — project/code →
@@ -122,7 +130,7 @@ details: [docs/ARCHIL.md](docs/ARCHIL.md).
 - [x] YouTube demo video (unlisted): https://youtu.be/shff-U0YcTk —
       script: [docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md)
 - [x] X post linking repo + video (@archildata, #ArchilHolidayHack):
-      https://x.com/amros4567/status/2131438183162192263
+      https://x.com/amros4567/status/2131545836127473709
 - [x] Full checklist: [docs/SUBMISSION_CHECKLIST.md](docs/SUBMISSION_CHECKLIST.md)
 - [ ] Merry Shipmas: read project files, extract gaps/conflicts, launch page
 
