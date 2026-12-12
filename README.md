@@ -12,7 +12,7 @@ two submissions: v0.1 here first, then developed further.
 
 > Status: **v0.3 — independent validation pack applied (2026-12-12).**
 > Archil submission complete (2026-12-11), live run verified, demo video:
-> https://youtu.be/1tcSnOcvDIM · X entry:
+> https://youtu.be/shff-U0YcTk · X entry:
 > https://x.com/amros4567/status/2131438183162192263
 > Next: Merry Shipmas development (Dec 12–20).
 >
@@ -119,7 +119,7 @@ details: [docs/ARCHIL.md](docs/ARCHIL.md).
       — evidence in [docs/ARCHIL_RUN.md](docs/ARCHIL_RUN.md)
 - [x] Public GitHub repository:
       https://github.com/alkamael1988-cell/industrial-review-agent
-- [x] YouTube demo video (unlisted): https://youtu.be/1tcSnOcvDIM —
+- [x] YouTube demo video (unlisted): https://youtu.be/shff-U0YcTk —
       script: [docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md)
 - [x] X post linking repo + video (@archildata, #ArchilHolidayHack):
       https://x.com/amros4567/status/2131438183162192263
