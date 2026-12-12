@@ -1,0 +1,29 @@
+// OpenCode 2.x project configuration. This is not part of the deployed application.
+// Recommended: start Free Claude Code on this computer, then run fcc-opencode
+// from this checkout; the launcher manages its own URL and proxy authentication.
+// For plain OpenCode, select "Nemotron 3.5 Lightning via FCC" in /models.
+// Set FCC_PROXY_TOKEN locally if FCC proxy authentication is enabled; use the
+// FCC proxy token, not the NVIDIA key. Never commit either credential.
+// If FCC's local port is not 8082, override the address in your local config.
+// This is an opt-in provider, not a change to the default model or global setup.
+// Keep your proxy on loopback; this config does not expose a service or add CI.
+{
+  "$schema": "https://opencode.ai/config.json",
+  "providers": {
+    "fcc-local": {
+      "name": "FCC Local · NVIDIA NIM",
+      "env": [
+        "FCC_PROXY_TOKEN"
+      ],
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:8082/v1"
+      },
+      "models": {
+        "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b": {
+          "name": "Nemotron 3.5 Lightning via FCC"
+        }
+      }
+    }
+  }
+}
