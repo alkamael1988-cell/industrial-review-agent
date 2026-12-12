@@ -10,16 +10,20 @@ Built by Eng. Omar Kamel (industrial factories & projects consultant) for
 the Archil Holiday Hackathon and Merry Shipmas, December 2026. One project,
 two submissions: v0.1 here first, then developed further.
 
-> Status: **v0.3 — independent validation pack applied (2026-12-12).**
+> Status: **v2 — project-file review built for Merry Shipmas (2026-12-12)**
+> (v0.3 validation pack applied earlier the same day).
 > Archil submission complete (2026-12-11), live run verified, demo video:
 > https://youtu.be/shff-U0YcTk · X entry:
-> https://x.com/amros4567/status/2131545836127473709
+> https://x.com/amros4567/status/2131438183162192263
 > Next: Merry Shipmas development (Dec 12–20).
 >
 > **Validation (2026-12-12):** the owner's independent hand-calculation
 > pack (RC-01…03, ST-00…05, EXT-01) was run on the current engine first,
 > the baseline recorded as-is, then the engine fixed to match hand
-> calculations within the pack tolerances (118 checks, 0 failures):
+> calculations within the pack tolerances (original run 118 checks;
+the included runner was re-run on 2026-12-12 and gives 119 assertions,
+0 failures — evidence in `validation-evidence/`, rerun with
+`cd validation-evidence && node test-validation.js`):
 > partial-contact (uniaxial and biaxial) pressure solved with equilibrium,
 > uplift never converted to bearing via `abs()`, moment transfer
 > `Mbase = M + r × F`, missing input ≠ zero, MANUAL size never silently
@@ -27,13 +31,14 @@ two submissions: v0.1 here first, then developed further.
 > Matching hand calculations is **not** a design approval or a claim of
 > SBC/ACI compliance for construction.
 >
-> **Update (2026-12-12, desktop 1.2.0 / mobile 2.2.0):** calculation
-> runs only when **Calculate** is pressed (top bar: “parameters changed —
-> press Calculate”), so typing never freezes; and dimensions are
-> auto-corrected with the **minimum increase** until a full **PASS**,
-> showing from/to size and the blocking check. Screenshot case qa=100:
-> 3450×2650×600 PASS; manual 3300×2800 corrected by +50 mm only.
-> Details: [docs/FOOTING-FIXES-2026-12-12.md](docs/FOOTING-FIXES-2026-12-12.md).
+> **Update (2026-12-12 late, Footing Design Pro desktop 1.3.0 / mobile 2.3.0):**
+> the overall verdict is now **NOT VERIFIED** whenever settlement and
+> groundwater have not been verified (engineer attestation + reference
+> required to close them); PASS applies to the computed checks only,
+> shown separately. In **MANUAL** mode the entered dimensions are fixed —
+> Calculate never rewrites them; any corrected size is a separate,
+> unapplied suggestion (auto-correction stays in AUTO only). Verified:
+> verdict/MANUAL tests 28/28, validation 119/119, Python agent tests 39/39.
 >
 > Footing Design Pro (the engine's home) was rebuilt with a dark
 > full-screen Arabic/English UI for desktop and mobile — project/code →
@@ -59,10 +64,21 @@ python3 -m industrial_review_agent examples/regression.json
 python3 -m industrial_review_agent examples/warehouse-wind.json --summary
 python3 -m industrial_review_agent examples/regression.json --json
 python3 -m industrial_review_agent examples/regression.json -o reports/out.md
-python3 -m unittest discover -s tests -v            # 13 tests
+python3 -m industrial_review_agent examples/project-sample/loads.csv \
+    examples/project-sample/spec.txt examples/project-sample/geotech.pdf
+python3 -m unittest discover -s tests -v            # 39 tests
 ```
 
-Exit code is `0` only when the overall result is `PASS`.
+Exit code is `0` only when the overall result is `PASS`. Settlement and
+groundwater are **not computed** by this engine: without data they are
+reported `NOT_VERIFIED` (not performed) and block an Overall PASS — the
+report always shows the computed-checks verdict separately (sample:
+⚠️ NOT VERIFIED — computed checks PASS, Settlement/Groundwater not
+performed). This is deliberate: Overall cannot be PASS while
+settlement/groundwater are unverified. They close only via an
+engineer attestation with a reference (`settlementVerifiedByEngineer` /
+`groundwaterVerifiedByEngineer` = true plus `settlementVerificationRef` /
+`groundwaterVerificationRef` citing the external check).
 
 ## Input
 
@@ -80,8 +96,10 @@ documented defaults **and are reported as input gaps** — never silently.
 Load-combination coverage · soil bearing with eccentricity and uniaxial
 partial contact · uplift/contact · sliding · overturning · one-way shear
 both directions · punching incl. unbalanced-moment transfer · flexure and
-bottom reinforcement both directions · development/anchorage · top-steel
-indication. Biaxial partial contact, torsion `My`, and hogging top-mat
+bottom reinforcement both directions · development/anchorage (ACI 318-19
+§25.4.2 simplified ld incl. ψs=0.8 for db ≤ 19 mm) · top-steel
+indication · settlement and groundwater listed as NOT VERIFIED (not
+performed) unless externally verified and attested with a reference. Biaxial partial contact, torsion `My`, and hogging top-mat
 design are explicitly `NOT_VERIFIED`, not invented.
 
 ## Engine provenance
@@ -113,7 +131,9 @@ qmax 165.29/170 kPa; warehouse wind MANUAL 2600×2600×600 mm,
 bearing 135.70/200 kPa), reports persisted on the disk. Note: after the
 2026-12-12 validation fixes (correct moment sign), the same warehouse
 input now gives qmax 145.83 kPa and NOT_VERIFIED (top steel) instead of
-PASS; regression is unchanged at 165.29 kPa PASS.
+PASS; regression computed checks still PASS at 165.29 kPa, but since the
+2026-12-12 owner review its Overall is NOT_VERIFIED until settlement and
+groundwater are attested externally (see above).
 Evidence: [docs/ARCHIL_RUN.md](docs/ARCHIL_RUN.md) ·
 details: [docs/ARCHIL.md](docs/ARCHIL.md).
 
@@ -130,9 +150,11 @@ details: [docs/ARCHIL.md](docs/ARCHIL.md).
 - [x] YouTube demo video (unlisted): https://youtu.be/shff-U0YcTk —
       script: [docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md)
 - [x] X post linking repo + video (@archildata, #ArchilHolidayHack):
-      https://x.com/amros4567/status/2131545836127473709
+      https://x.com/amros4567/status/2131438183162192263
 - [x] Full checklist: [docs/SUBMISSION_CHECKLIST.md](docs/SUBMISSION_CHECKLIST.md)
-- [ ] Merry Shipmas: read project files, extract gaps/conflicts, launch page
+- [x] Merry Shipmas v2: read real project files (PDF/TXT/CSV/JSON),
+      extract gaps/contradictions with provenance, FAIL + NOT_VERIFIED
+      examples, launch page — [docs/V2.md](docs/V2.md)
 
 ## Limits
 
