@@ -1137,7 +1137,8 @@ function flexureCapacity(o){
 function designFlexure(p,mu,widthMm,dMm,hMm,cantileverMm,direction,minAsExtraMm2){
  const phi=0.9, rn=mu*1e6/(phi*widthMm*dMm*dMm), disc=1-2*rn/(0.85*p.fcMpa);
  const asFlex=disc<0?Infinity:(0.85*p.fcMpa/p.fyMpa)*(1-Math.sqrt(disc))*widthMm*dMm;
- const asMin=0.0018*widthMm*hMm, asShear=minAsExtraMm2||0;
+ const rhoMin=Math.max(0.0014,0.0018*420/p.fyMpa); /* ACI 318-19 24.4.3.2 */
+ const asMin=rhoMin*widthMm*hMm, asShear=minAsExtraMm2||0;
  const asReq=Math.max(asFlex,asMin,asShear);
  for(const dia of[12,14,16,18,20,22,25]){
   const area=Math.PI*dia*dia/4;
@@ -1145,11 +1146,12 @@ function designFlexure(p,mu,widthMm,dMm,hMm,cantileverMm,direction,minAsExtraMm2
   count=Math.max(count,Math.ceil((widthMm-2*p.coverMm)/450)+1);
   const spacing=count>1?(widthMm-2*p.coverMm-dia)/(count-1):widthMm;
   if(spacing<Math.max(75,1.5*dia))continue;
-  const cb=p.coverMm+dia/2;
-  const ld=(p.fyMpa/(1.1*p.lambdaConcrete*Math.sqrt(p.fcMpa)))*dia/Math.min(2.5,cb/dia);
+  const cb=Math.min(p.coverMm+dia/2,spacing/2); /* ACI 318-19 25.4.2.3 */
+  const psiS=dia<=19?0.8:1.0;
+  const ld=Math.max(300,psiS*(p.fyMpa/(1.1*p.lambdaConcrete*Math.sqrt(p.fcMpa)))*dia/Math.min(2.5,cb/dia));
   return{direction,face:"BOTTOM",asRequiredMm2:Math.max(asFlex,asMin),
    asRequiredForShearMm2:asShear,asProvidedMm2:count*area,
-   barDiaMm:dia,barCount:count,spacingMm:spacing,developmentLengthMm:ld,
+   barDiaMm:dia,barCount:count,spacingMm:spacing,developmentLengthMm:ld,cbMm:cb,rhoMin,
    availableLengthMm:cantileverMm-p.coverMm,
    status:(isFinite(asFlex)&&count*area>=asReq)?PASS:FAIL,
    note:asShear>Math.max(asFlex,asMin)
@@ -1216,9 +1218,11 @@ function evaluate(p,bMm,lMm,hMm,combos,trials,missing,gapsCore){
   if(base.hKn>EPS){anyHorizontal=true;
    const fs=base.n>0?p.frictionMu*base.n/base.hKn:0;
    if(fs<minFsSlide){minFsSlide=fs;slideCombo=c.id;}}
-  if(base.n>EPS)for(const[e,d]of[[base.ex,b],[base.ez,l]])
-   if(Math.abs(e)>EPS){const fs=(d/2)/Math.abs(e);
-    if(fs<minFsOver){minFsOver=fs;overCombo=c.id;}}}
+  if(base.n>EPS){const eMag=Math.hypot(base.ex,base.ez);
+   if(eMag>EPS){const ux=Math.abs(base.ex)/eMag,uz=Math.abs(base.ez)/eMag;
+    const edge=Math.min(ux>EPS?(b/2)/ux:Infinity,uz>EPS?(l/2)/uz:Infinity);
+    const fs=edge/eMag;
+    if(fs<minFsOver){minFsOver=fs;overCombo=c.id;}}}}
 
  if(bearingBlocked)checks.push(chk("bearing","Soil bearing ("+p.pressureBasis+")",NOT_VERIFIED,
   worstQmax===-Infinity?null:worstQmax,p.qaKpa,"kPa",worstQcombo,
@@ -1253,7 +1257,7 @@ function evaluate(p,bMm,lMm,hMm,combos,trials,missing,gapsCore){
  if(minFsOver===Infinity)checks.push(chk("overturning","Overturning",NA,null,null,"","",
   "No eccentricity in evaluated SLS combinations."));
  else checks.push(chk("overturning","Overturning",minFsOver>=p.requiredFsOverturning?PASS:FAIL,
-  minFsOver,p.requiredFsOverturning,"FS",overCombo,"FS = (D/2)/|e| resultant method, worst axis."));
+  minFsOver,p.requiredFsOverturning,"FS",overCombo,"FS = edge distance along the biaxial resultant eccentricity direction / |e|."));
  if(torsionSeen)checks.push(chk("torsion","Torsion My",NOT_VERIFIED,null,null,"","",
   "Non-zero My at base is recorded in combination results but torsional resistance is not verified by this engine."));
 
@@ -1377,7 +1381,7 @@ function evaluate(p,bMm,lMm,hMm,combos,trials,missing,gapsCore){
    checks.push(chk(dirX?"anchorageX":"anchorageZ","Development/anchorage "+(dirX?"X":"Z"),
     r.developmentLengthMm<=r.availableLengthMm?PASS:FAIL,
     r.developmentLengthMm,r.availableLengthMm,"mm",worst.combo,
-    "ACI 318-19 §25.4 simplified ld (ψt=ψe=1, Ktr=0, (cb)/db capped 2.5); available = cantilever − cover."));}
+    "ACI 318-19 §25.4.2 simplified ld (ψt=ψe=1, ψs by db, cb=min(cover+db/2, spacing/2) per §25.4.2.3, Ktr=0, (cb)/db capped 2.5, ld ≥ 300 mm); available = cantilever − cover."));}
 
   const govPu=Math.max(...rcRows.map(r=>r.base.n));
   const minUls=ulsRows.length?Math.min(...ulsRows.map(r=>r.base.n)):govPu;
@@ -1866,13 +1870,13 @@ var PRESETS = [
   { id:"steelWind", ar:"قاعدة استيل — رياح ورفع", en:"Steel base — wind & uplift",
     descAr:"DL 420 + LL 180 — WL1: Fx 55, Fy −40 (رفع), Mz −165 — قاعدة 800×800 — qa = 200 kPa",
     descEn:"DL 420 + LL 180 — WL1: Fx 55, Fy −40 (uplift), Mz −165 — base plate 800×800 — qa = 200 kPa",
-    resAr:"مُختبَر: الفحوص المحسوبة PASS — الحكم الكلي NOT VERIFIED (الهبوط والمياه الجوفية) — ‏2400×1700×600 — qmax ‏175.7 kPa", resEn:"Tested: computed checks PASS — Overall NOT VERIFIED (settlement/groundwater) — 2400×1700×600 — qmax 175.7 kPa",
+    resAr:"مُختبَر: الفحوص المحسوبة PASS — الحكم الكلي NOT VERIFIED (الهبوط والمياه الجوفية) — ‏2400×1600×600 — qmax ‏184.8 kPa", resEn:"Tested: computed checks PASS — Overall NOT VERIFIED (settlement/groundwater) — 2400×1600×600 — qmax 184.8 kPa",
     data:{ name:"Steel base — wind", mode:"AUTO", qaKpa:200, pedestalBMm:800, pedestalLMm:800,
       loads:{DL:{fy:420}, LL:{fy:180}, WL1:{fx:55, fy:-40, mz:-165}} } },
   { id:"steelSeis", ar:"قاعدة استيل — زلازل", en:"Steel base — seismic",
     descAr:"DL 520 + LL 160 — SEIS_L: Fx 95, Mz −260 — قاعدة 900×900 — qa = 220 kPa — h = 700",
     descEn:"DL 520 + LL 160 — SEIS_L: Fx 95, Mz −260 — base plate 900×900 — qa = 220 kPa — h = 700",
-    resAr:"مُختبَر: الفحوص المحسوبة PASS — الحكم الكلي NOT VERIFIED (الهبوط والمياه الجوفية) — ‏2500×1800×700 — qmax ‏217.1 kPa", resEn:"Tested: computed checks PASS — Overall NOT VERIFIED (settlement/groundwater) — 2500×1800×700 — qmax 217.1 kPa",
+    resAr:"مُختبَر: الفحوص المحسوبة PASS — الحكم الكلي NOT VERIFIED (الهبوط والمياه الجوفية) — ‏2600×1700×700 — qmax ‏217.6 kPa", resEn:"Tested: computed checks PASS — Overall NOT VERIFIED (settlement/groundwater) — 2600×1700×700 — qmax 217.6 kPa",
     data:{ name:"Steel base — seismic", mode:"AUTO", qaKpa:220, pedestalBMm:900, pedestalLMm:900, hMm:700,
       loads:{DL:{fy:520}, LL:{fy:160}, SEIS_L:{fx:95, mz:-260}} } }
 ];

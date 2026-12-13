@@ -171,14 +171,16 @@ class ShearAndFinalBarDepthTest(unittest.TestCase):
         self.assertEqual(result.computed_overall, "PASS")
         self.assertEqual(result.overall, "NOT_VERIFIED")  # sett./GW open
         sx, sz = check(result, "shearX"), check(result, "shearZ")
-        # X 12Ø16 As=2413, bw=2650, d=417, rho=0.00218,
+        # rho_min=0.0018*420/410=0.001844 (ACI 24.4.3.2, review
+        # 2026-12-14) -> X needs 2443 mm2, so 13Ø16 As=2614,
+        # bw=2650, d=417, rho=0.00237,
         # lambda_s=sqrt(2/(1+417/250))=0.866 (22.5.5.1.3, applied
         # conservatively although 13.2.6.2 permits neglecting it):
         # phiVc=0.75*0.66*0.866*rho^(1/3)*sqrt(30)*2650*417/1000
-        #      = 336.5 kN (63%)
+        #      = 345.6 kN (61%)
         # Z 11Ø16 As=2212, bw=2250, d=401, rho=0.00245,
         # lambda_s=0.876 -> 289.1 kN vs 280.4 demand = 97%, still PASS
-        self.assertAlmostEqual(sx.capacity, 336.5, delta=1.0)
+        self.assertAlmostEqual(sx.capacity, 345.6, delta=1.0)
         self.assertAlmostEqual(sz.capacity, 289.1, delta=1.0)
         self.assertAlmostEqual(sz.demand, 280.4, delta=1.0)
         self.assertLess(sz.demand / sz.capacity, 1.0)
@@ -199,7 +201,7 @@ class ShearAndFinalBarDepthTest(unittest.TestCase):
                             for r in result.reinforcement))
         counts = {r["direction"]: r["barCount"]
                   for r in result.reinforcement}
-        self.assertEqual(counts, {"X": 12, "Z": 11})
+        self.assertEqual(counts, {"X": 13, "Z": 11})
 
     def test_specified_diameter_is_used_not_substituted(self):
         raw = copy.deepcopy(EXAMPLE)

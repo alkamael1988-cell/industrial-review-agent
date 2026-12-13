@@ -85,9 +85,37 @@ CORE_KEYS = ["mode", "loads", "clConfirmedDeadType", "bMm", "lMm", "hMm",
              "fyMpa", "lambdaConcrete"]
 
 
+def safe_number(v):
+    """float(v) or None — never raises. Booleans, blank strings and
+    non-numeric text ("abc") are invalid input, not numbers; a numeric
+    string ("2500") is accepted. External review 2026-12-14:
+    {"bMm": "abc"} must yield NOT_VERIFIED, not a ValueError crash."""
+    if isinstance(v, bool) or v is None:
+        return None
+    if isinstance(v, str):
+        v = v.strip()
+        if not v:
+            return None
+    try:
+        out = float(v)
+    except (TypeError, ValueError):
+        return None
+    return out if math.isfinite(out) else None
+
+
+NUMERIC_KEYS = ["bMm", "lMm", "hMm", "pedestalBMm", "pedestalLMm",
+                "pedestalOffsetXMm", "pedestalOffsetZMm", "coverMm",
+                "barDiaXMm", "barDiaZMm", "qaKpa", "foundingDepthMm",
+                "gammaSoilKnM3", "gammaConcreteKnM3", "frictionMu",
+                "requiredFsSliding", "requiredFsOverturning", "fcMpa",
+                "fyMpa", "lambdaConcrete", "centralWeightKn",
+                "autoStepMm"]
+
+
 def missing_components(raw: dict) -> list[str]:
     out = []
-    for case, v in (raw.get("loads") or {}).items():
+    loads = raw.get("loads") if isinstance(raw, dict) else None
+    for case, v in (loads or {}).items() if isinstance(loads, dict) else []:
         v = v or {}
         for k in COMPS:
             if k not in v or v[k] is None or v[k] == "":
@@ -96,16 +124,29 @@ def missing_components(raw: dict) -> list[str]:
 
 
 def normalize(raw: dict) -> tuple[dict, list[str]]:
+    if not isinstance(raw, dict):
+        raw = {}
     p = dict(DEFAULTS)
     gaps: list[str] = []
     for key in DEFAULTS:
         if key in raw:
             p[key] = raw[key]
+    # Coerce numeric fields safely: numeric strings become floats,
+    # invalid text becomes NaN so validate() reports it (NOT_VERIFIED)
+    # instead of crashing downstream comparisons/formatting.
+    for key in NUMERIC_KEYS:
+        if key in raw and raw[key] is not None:
+            num = safe_number(raw[key])
+            p[key] = num if num is not None else math.nan
+    for key in ("effectiveDepthMm", "autoMinMm", "autoMaxMm"):
+        if p.get(key) is not None:
+            num = safe_number(p[key])
+            p[key] = num if num is not None else math.nan
     for key in CORE_KEYS:
         if key not in raw:
             gaps.append(f"missing '{key}' — engine default {DEFAULTS[key]!r} "
                         "assumed for indicative numbers only; result NOT VERIFIED")
-    for case in raw.get("loads", {}):
+    for case in raw.get("loads", {}) if isinstance(raw.get("loads"), dict) else {}:
         if case not in LOAD_CASES:
             gaps.append(f"unknown load case '{case}'")
     if not raw.get("loads"):
@@ -117,8 +158,11 @@ def normalize(raw: dict) -> tuple[dict, list[str]]:
 
 
 def load_vec(p: dict, case: str) -> dict:
-    v = (p.get("loads") or {}).get(case, {}) or {}
-    return {k: float(v.get(k) or 0.0) for k in COMPS}
+    loads = p.get("loads") if isinstance(p.get("loads"), dict) else {}
+    v = loads.get(case, {}) or {}
+    if not isinstance(v, dict):
+        v = {}
+    return {k: (safe_number(v.get(k)) or 0.0) for k in COMPS}
 
 
 def is_zero(v: dict) -> bool:
@@ -127,18 +171,22 @@ def is_zero(v: dict) -> bool:
 
 def combine(p: dict, combo: dict) -> dict:
     r = {k: 0.0 for k in COMPS}
-    for name, f in combo["factors"].items():
-        if name in LOAD_CASES:
+    for name, f in (combo.get("factors") or {}).items():
+        factor = safe_number(f)
+        if name in LOAD_CASES and factor is not None:
             v = load_vec(p, name)
             for k in r:
-                r[k] += v[k] * f
+                r[k] += v[k] * factor
     return r
 
 
 def combo_missing(combo: dict, missing: list[str]) -> list[str]:
     bad = []
-    for name, f in combo["factors"].items():
-        if not f:
+    for name, f in (combo.get("factors") or {}).items():
+        if safe_number(f) is None:
+            bad.append(f"invalid factor for '{name}' (not a number)")
+            continue
+        if not safe_number(f):
             continue
         if name not in LOAD_CASES:
             bad.append(f"unknown load case '{name}'")
@@ -151,7 +199,8 @@ def validate(p: dict) -> list[str]:
     e: list[str] = []
 
     def pos(name: str, v) -> None:
-        if v is None or v == "" or not math.isfinite(float(v)) or float(v) <= 0:
+        num = safe_number(v)
+        if num is None or num <= 0:
             e.append(f"{name} must be a number > 0 (blank is not zero)")
 
     for name, key in [("B", "bMm"), ("L", "lMm"), ("h", "hMm"),
@@ -159,8 +208,15 @@ def validate(p: dict) -> list[str]:
                       ("qa", "qaKpa"), ("f'c", "fcMpa"), ("fy", "fyMpa"),
                       ("bottom bar diameter X (barDiaXMm)", "barDiaXMm"),
                       ("bottom bar diameter Z (barDiaZMm)", "barDiaZMm")]:
-        pos(name, p[key])
-    if p["coverMm"] is None or float(p["coverMm"]) < 0:
+        pos(name, p.get(key))
+    for key in NUMERIC_KEYS:
+        if key in p and p[key] is not None and safe_number(p[key]) is None:
+            msg = f"{key} is not a valid number"
+            if not any(key in x or msg in x for x in e):
+                e.append(msg)
+    if e:
+        return e  # comparisons below need real numbers; never crash
+    if safe_number(p["coverMm"]) is None or float(p["coverMm"]) < 0:
         e.append("cover must be >= 0")
     if p["pedestalBMm"] > p["bMm"]:
         e.append("pedestal B exceeds footing B")
@@ -183,17 +239,30 @@ def validate(p: dict) -> list[str]:
     if p["foundingDepthMm"] < 0:
         e.append("founding depth must be >= 0")
     if p.get("loadPointMm") is not None:
+        lp = p["loadPointMm"] if isinstance(p["loadPointMm"], dict) else {}
         for k in ("x", "y", "z"):
-            v = p["loadPointMm"].get(k)
-            if v is None or v == "" or not math.isfinite(float(v)):
+            if safe_number(lp.get(k)) is None:
                 e.append(f"loadPointMm.{k} is missing (give all of x,y,z or none)")
-    for k, v in (p.get("loads") or {}).items():
+    loads = p.get("loads") if isinstance(p.get("loads"), dict) else {}
+    if p.get("loads") is not None and not isinstance(p.get("loads"), dict):
+        e.append("loads must be an object of load cases")
+    for k, v in loads.items():
         if k not in LOAD_CASES:
             e.append(f"unknown load case {k}")
+        if not isinstance(v, dict):
+            e.append(f"load case {k} must be an object")
+            continue
         for c in COMPS:
-            if c in (v or {}) and v[c] is not None and v[c] != "" \
-                    and not math.isfinite(float(v[c])):
-                e.append(f"non-finite load in {k}.{c}")
+            if c in v and v[c] is not None and v[c] != "" \
+                    and safe_number(v[c]) is None:
+                e.append(f"non-numeric load in {k}.{c}: {v[c]!r}")
+    for combo in p.get("combinations") or []:
+        if not isinstance(combo, dict) or not isinstance(combo.get("factors"), dict):
+            e.append("each combination needs a factors object")
+            continue
+        for name, f in combo["factors"].items():
+            if safe_number(f) is None:
+                e.append(f"combination factor {name} is not a number: {f!r}")
     return e
 
 
@@ -538,7 +607,11 @@ def design_flexure(p, mu, width_mm, d_mm, h_mm, cantilever_mm, direction,
     disc = 1 - 2 * rn / (0.85 * p["fcMpa"])
     as_flex = math.inf if disc < 0 else (
         (0.85 * p["fcMpa"] / p["fyMpa"]) * (1 - math.sqrt(disc)) * width_mm * d_mm)
-    as_min = 0.0018 * width_mm * h_mm
+    # ACI 318-19 §24.4.3.2: rho_min = 0.0018*420/fy, not less than
+    # 0.0014 (external review 2026-12-14; fy=410 -> 0.001844, ~2.4%
+    # above the old fixed 0.0018).
+    rho_min = max(0.0014, 0.0018 * 420.0 / p["fyMpa"])
+    as_min = rho_min * width_mm * h_mm
     as_req = max(as_flex, as_min)
     dia = float(dia_mm)
     area = math.pi * dia * dia / 4
@@ -546,7 +619,10 @@ def design_flexure(p, mu, width_mm, d_mm, h_mm, cantilever_mm, direction,
     count = max(count, math.ceil((width_mm - 2 * p["coverMm"]) / 450.0) + 1)
     spacing = ((width_mm - 2 * p["coverMm"] - dia) / (count - 1)
                if count > 1 else width_mm)
-    cb = p["coverMm"] + dia / 2
+    # ACI 318-19 §25.4.2.3: cb is the SMALLER of cover to bar centre
+    # and half the centre-to-centre spacing (external review
+    # 2026-12-14: spacing-governed cb was ignored, understating ld).
+    cb = min(p["coverMm"] + dia / 2, spacing / 2)
     # ACI 318-19 §25.4.2 simplified ld, incl. the bar-size factor
     # psi_s = 0.8 for db <= 19 mm, 1.0 above (owner review 2026-12-12:
     # omitting psi_s overstated ld for Ø16 as 446 mm instead of ~357 mm).
@@ -568,7 +644,8 @@ def design_flexure(p, mu, width_mm, d_mm, h_mm, cantilever_mm, direction,
     return {"direction": direction, "face": "BOTTOM",
             "asRequiredMm2": as_req, "asProvidedMm2": count * area,
             "barDiaMm": dia, "barCount": count, "spacingMm": spacing,
-            "developmentLengthMm": ld, "psiS": psi_s,
+            "developmentLengthMm": ld, "psiS": psi_s, "cbMm": cb,
+            "rhoMin": rho_min,
             "availableLengthMm": cantilever_mm - p["coverMm"],
             "status": PASS if ok else FAIL, "note": note}
 
@@ -661,11 +738,19 @@ def evaluate(p, b_mm, l_mm, h_mm, combos, trials=None, missing=None,
             if fs < min_fs_slide:
                 min_fs_slide, slide_combo = fs, c["id"]
         if base.n > EPS:
-            for e, d in ((base.ex, b), (base.ez, l)):
-                if abs(e) > EPS:
-                    fs = (d / 2) / abs(e)
-                    if fs < min_fs_over:
-                        min_fs_over, over_combo = fs, c["id"]
+            # Biaxial resultant FS (external review 2026-12-14): the
+            # old worst-axis (D/2)/|e| overstates safety when ex and
+            # ez act together. FS = distance from centre to the
+            # footing edge along the resultant eccentricity direction,
+            # divided by |e|.
+            e_mag = math.hypot(base.ex, base.ez)
+            if e_mag > EPS:
+                ux, uz = abs(base.ex) / e_mag, abs(base.ez) / e_mag
+                edge = min((b / 2) / ux if ux > EPS else math.inf,
+                           (l / 2) / uz if uz > EPS else math.inf)
+                fs = edge / e_mag
+                if fs < min_fs_over:
+                    min_fs_over, over_combo = fs, c["id"]
 
     if bearing_blocked:
         checks.append(Check("bearing", f"Soil bearing ({p['pressureBasis']})",
@@ -733,7 +818,9 @@ def evaluate(p, b_mm, l_mm, h_mm, combos, trials=None, missing=None,
         checks.append(Check("overturning", "Overturning",
                             PASS if min_fs_over >= p["requiredFsOverturning"] else FAIL,
                             min_fs_over, p["requiredFsOverturning"], "FS",
-                            over_combo, "FS = (D/2)/|e| resultant method, worst axis."))
+                            over_combo, "FS = edge distance along the biaxial "
+                            "resultant eccentricity direction / |e| "
+                            "(uniaxial case reduces to (D/2)/|e|)."))
     if torsion_seen:
         checks.append(Check("torsion", "Torsion My", NOT_VERIFIED,
                             reason="Non-zero My at base is recorded in "
@@ -947,6 +1034,8 @@ def evaluate(p, b_mm, l_mm, h_mm, combos, trials=None, missing=None,
                                 f"ACI 318-19 §25.4.2 simplified ld (ψt=ψe=1, "
                                 f"ψs={r['psiS']:g} for db={r['barDiaMm']:g} mm "
                                 f"({'≤' if r['barDiaMm'] <= 19 else '>'} 19 mm), "
+                                f"cb={r.get('cbMm', 0):.0f} mm = min(cover+db/2, "
+                                "spacing/2) per §25.4.2.3, "
                                 "Ktr=0, (cb+Ktr)/db capped 2.5, ld ≥ 300 mm); "
                                 "available = cantilever − cover."))
 
@@ -1131,16 +1220,25 @@ def auto_size(p, combos, missing=None, gaps_core=None) -> Result:
 
 def design(raw: dict) -> tuple[Result, list[str]]:
     """Entry point: returns (result, input gaps)."""
-    raw = raw or {}
+    if not isinstance(raw, dict):
+        raw = {"_invalid": raw}
     p, gaps = normalize(raw)
+    if "_invalid" in raw:
+        gaps = gaps + ["project JSON must be an object"]
     combos = p["combinations"] or default_combinations()
     missing = missing_components(raw)
     gaps_core = [k for k in CORE_KEYS if k not in raw]
     errors = validate(p)
     if errors:
-        return Result(NOT_VERIFIED, p["bMm"], p["lMm"], p["hMm"],
+        dims = [safe_number(p[k]) or DEFAULTS[k]
+                for k in ("bMm", "lMm", "hMm")]
+        return Result(NOT_VERIFIED, dims[0], dims[1], dims[2],
                       [Check("input", "Input validation", NOT_VERIFIED,
-                             reason="; ".join(errors))],
+                             reason="; ".join(errors)),
+                       Check("settlement", "Settlement", NOT_VERIFIED,
+                             reason="Not performed: invalid input."),
+                       Check("groundwater", "Groundwater", NOT_VERIFIED,
+                             reason="Not performed: invalid input.")],
                       [], [], combos,
                       ["Invalid input — no design performed."], True,
                       mode=p.get("mode", "MANUAL"),

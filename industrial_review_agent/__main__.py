@@ -263,7 +263,19 @@ def render_review(overall, result, data) -> str:
     return "\n".join(lines)
 
 
+def _configure_stdio() -> None:
+    """Force UTF-8 output so emoji/×/Ø never crash on a Windows
+    cp1252 console (UnicodeEncodeError, external review 2026-12-14).
+    errors="replace" keeps printing alive on any exotic stream."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass
+
+
 def main(argv=None) -> int:
+    _configure_stdio()
     ap = argparse.ArgumentParser(prog="industrial-review-agent")
     ap.add_argument("project", nargs="*",
                     help="project file(s): JSON, or several real project "

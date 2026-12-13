@@ -34,8 +34,10 @@ input never produces PASS.</p>
 <code>qa = 170 kPa</code>, <code>f'c = 30 MPa</code>,
 <code>DL Fy=325</code> — pasting only these correctly returns
 NOT VERIFIED, because cover, founding depth and pedestal are absent.
-Use <strong>Load full example</strong> below to fill every required
-field. This page parses the
+Use <strong>Load full example</strong> below to fill the fields
+required for this quick check (qa, f'c, fy, cover, founding depth,
+pedestal, DL/LL vertical loads). The full CLI check additionally
+needs footing B/L/h, bar diameters and the remaining inputs. This page parses the
 actual numbers: a field name with no value counts as missing, two
 different values for the same field count as a contradiction, and an
 empty <code>LL</code> vertical load is NOT VERIFIED (missing ≠ zero).
@@ -172,9 +174,11 @@ function runCheck(){
   const r=checkInputs(document.getElementById('in').value);
   document.getElementById('out').innerHTML = r.problems.length
     ? '<p class="nv">⚠️ NOT VERIFIED — '+r.problems.map(esc).join('<br>⚠️ ')+'</p>'
-    : '<p class="info">ℹ️ All required inputs present with values and no '+
-      'contradictions detected. This is NOT a PASS — run the CLI for the '+
-      'full footing design check.</p>';
+    : '<p class="info">ℹ️ Required fields for this quick check present '+
+      'with values and no contradictions detected. Footing B/L/h, bar '+
+      'diameters and other full-check inputs are not tested here. '+
+      'This is NOT a PASS — run the CLI for the full footing design '+
+      'check.</p>';
 }
 function example(k){
   document.getElementById('in').value=EXAMPLES[k];

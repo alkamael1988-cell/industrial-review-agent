@@ -59,7 +59,11 @@ supplies explicit combinations — the agent never blindly sums all 14 cases.
 
 ## Quick start
 
-No dependencies beyond Python 3.10+.
+No dependencies beyond Python 3.10+ to run the agent. **Node.js is
+required for the full test suite**: the web-checker tests and the
+Python/JS parity test (`tests/test_parity.py`, all 20 validation
+cases + MANUAL examples through both engines) skip without it, so a
+green run without Node does not verify parity.
 
 ```bash
 python3 -m industrial_review_agent --demo            # both examples, verdict lines
@@ -69,7 +73,7 @@ python3 -m industrial_review_agent examples/regression.json --json
 python3 -m industrial_review_agent examples/regression.json -o reports/out.md
 python3 -m industrial_review_agent examples/project-sample/loads.csv \
     examples/project-sample/spec.txt examples/project-sample/geotech.pdf
-python3 -m unittest discover -s tests -v            # 41 tests
+python3 -m unittest discover -s tests -v            # 51 tests (Node required, see above)
 ```
 
 Exit code is `0` only when the overall result is `PASS`. Settlement and
@@ -168,6 +172,19 @@ https://opencode.ai/docs/providers/
 In OpenCode, run `/connect`, choose a provider and enter its credentials,
 then run `/models` to select a model. Provider credentials stay with the
 developer and are never committed to this repository.
+
+## External review fixes (2026-12-14)
+
+UTF-8 stdout/stderr (no crash on a Windows cp1252 console);
+non-numeric JSON values such as `{"bMm": "abc"}` return
+NOT_VERIFIED instead of crashing; Python/JS parity test over all
+20 validation cases; `cb = min(cover + db/2, spacing/2)`
+(ACI 318-19 §25.4.2.3); minimum steel
+`rho_min = max(0.0014, 0.0018*420/fy)` (§24.4.3.2); overturning FS
+along the biaxial resultant eccentricity direction; web quick-check
+wording states its limited field scope. CI
+(`.github/workflows/tests.yml`) runs Ubuntu + Windows. MIT licensed
+(see `LICENSE`).
 
 ## Limits
 
