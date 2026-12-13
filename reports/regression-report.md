@@ -1,35 +1,48 @@
 # 🏗️ Industrial Review Agent — footing check: Regression example (comparison only)
 
-✅ **PASS** · 2250×2650×500 mm · ➖ 3 NA · ✅ 10 PASS · no input gaps
+⚠️ **Overall: NOT_VERIFIED (2 checks not performed)** · computed: 10 PASS / 3 NA · 2250×2650×500 mm  _(preliminary)_
 
 ## Input gaps / assumptions forced by missing data
-- none
+- none for computed checks
+- settlement: no soil profile / compressibility / settlement limit
+- groundwater: no groundwater table depth
 
 ## Checks
 
 | Check | Status | Demand | Capacity | Use | Combination | Reason |
 |---|---|---|---|---|---|---|
 | Load combination coverage | ✅ PASS | — | — | — | — | All non-zero cases covered by explicit combinations. |
-| Soil bearing (GROSS) | ✅ PASS | 165.29 kPa | 170.00 kPa | 97% | SLS1 D+L | Gross pressure incl. footing + backfill weight. |
-| Uplift / contact | ✅ PASS | 80.03 kPa | 0.00 kPa | — | — | Full contact, qmin ≥ 0. |
-| Sliding | ➖ NA | — | — | — | — | Zero horizontal demand in all SLS combinations. |
-| Overturning | ➖ NA | — | — | — | — | No eccentricity in SLS combinations. |
-| One-way shear X | ✅ PASS | 211.13 kN | 771.71 kN | 27% | ULS2 1.2D+1.6L+0.5Lr | ACI 318-19 §22.5, φVc=0.75·0.17λ√f'c·b·d, section at d from face. |
-| One-way shear Z | ✅ PASS | 280.36 kN | 630.08 kN | 44% | ULS2 1.2D+1.6L+0.5Lr | ACI 318-19 §22.5, φVc=0.75·0.17λ√f'c·b·d, section at d from face. |
-| Punching shear (incl. unbalanced moment) | ✅ PASS | 0.58 MPa | 1.36 MPa | 43% | ULS2 1.2D+1.6L+0.5Lr | ACI 318-19 §22.6; bo=4236 mm, αs=40 interior assumed, γv=0.40, J approximated. |
-| Flexure X (bottom) | ✅ PASS | 176.40 kN·m | — | — | ULS2 1.2D+1.6L+0.5Lr | As,req=2385 mm², provided 22Ø12 (2488 mm²) @ 118 mm. Minimum steel governs. |
-| Development/anchorage X | ✅ PASS | 326.64 mm | 725.00 mm | 45% | ULS2 1.2D+1.6L+0.5Lr | ACI 318-19 §25.4 simplified ld (ψt=ψe=1, Ktr=0, (cb)/db capped 2.5); available = cantilever − cover. |
-| Flexure Z (bottom) | ✅ PASS | 234.02 kN·m | — | — | ULS2 1.2D+1.6L+0.5Lr | As,req=2025 mm², provided 18Ø12 (2036 mm²) @ 123 mm. Minimum steel governs. |
-| Development/anchorage Z | ✅ PASS | 326.64 mm | 925.00 mm | 35% | ULS2 1.2D+1.6L+0.5Lr | ACI 318-19 §25.4 simplified ld (ψt=ψe=1, Ktr=0, (cb)/db capped 2.5); available = cantilever − cover. |
+| Soil bearing (GROSS) | ✅ PASS | 165.29 kPa | 170.00 kPa | 97% | SLS1 D+L | Gross pressure incl. weights per combination settings. |
+| Uplift / contact | ✅ PASS | 80.03 kPa | ≥ 0 kPa | — | — | Full contact, qmin ≥ 0. |
+| Sliding | ➖ NA | — | — | — | — | Zero horizontal demand in all evaluated SLS combinations. |
+| Overturning | ➖ NA | — | — | — | — | No eccentricity in evaluated SLS combinations. |
+| One-way shear X | ✅ PASS | 211.13 kN | 336.52 kN | 63% | ULS2 1.2D+1.6L+0.5Lr | ACI 318-19 Table 22.5.5.1(c), no shear reinforcement: φVc=0.75·0.66·λs·λ·ρw^(1/3)·√f'c·bw·d, λs=0.866 (22.5.5.1.3; 13.2.6.2 permits neglecting it for shallow foundations — applied conservatively), ρw=0.00218 from final 12Ø16, section at d=417 mm from face; demand enveloped over ULS combinations, compression-only pressure. |
+| One-way shear Z | ✅ PASS | 280.36 kN | 289.06 kN | 97% | ULS2 1.2D+1.6L+0.5Lr | ACI 318-19 Table 22.5.5.1(c), no shear reinforcement: φVc=0.75·0.66·λs·λ·ρw^(1/3)·√f'c·bw·d, λs=0.876 (22.5.5.1.3; 13.2.6.2 permits neglecting it for shallow foundations — applied conservatively), ρw=0.00245 from final 11Ø16, section at d=401 mm from face; demand enveloped over ULS combinations, compression-only pressure. |
+| Punching shear (incl. unbalanced moment) | ✅ PASS | 0.58 MPa | 1.18 MPa | 49% | ULS2 1.2D+1.6L+0.5Lr | ACI 318-19 Table 22.6.5.2 with λs=0.871 (22.5.5.1.3; 13.2.6.2 permits neglecting it for two-way isolated footings — applied conservatively); bo=4236 mm, d=409 mm (mean of final-bar depths 417/401), Vu=1007.0 kN, αs=40 interior assumed. |
+| Flexure X (bottom) | ✅ PASS | 176.40 kN·m | — | — | ULS2 1.2D+1.6L+0.5Lr | Mu enveloped over ULS combinations at pedestal face, d=417 mm from final Ø16 bars on 75 mm cover. As,req=2385 mm², provided 12Ø16 (2413 mm²) @ 226 mm. Minimum steel governs. |
+| Development/anchorage X | ✅ PASS | 348.42 mm | 725.00 mm | 48% | ULS2 1.2D+1.6L+0.5Lr | ACI 318-19 §25.4.2 simplified ld (ψt=ψe=1, ψs=0.8 for db=16 mm (≤ 19 mm), Ktr=0, (cb+Ktr)/db capped 2.5, ld ≥ 300 mm); available = cantilever − cover. |
+| Flexure Z (bottom) | ✅ PASS | 234.02 kN·m | — | — | ULS2 1.2D+1.6L+0.5Lr | Mu enveloped over ULS combinations at pedestal face, d=401 mm from final Ø16 bars on 75 mm cover. As,req=2025 mm², provided 11Ø16 (2212 mm²) @ 208 mm. Minimum steel governs. |
+| Development/anchorage Z | ✅ PASS | 348.42 mm | 925.00 mm | 38% | ULS2 1.2D+1.6L+0.5Lr | ACI 318-19 §25.4.2 simplified ld (ψt=ψe=1, ψs=0.8 for db=16 mm (≤ 19 mm), Ktr=0, (cb+Ktr)/db capped 2.5, ld ≥ 300 mm); available = cantilever − cover. |
 | Top reinforcement | ➖ NA | — | — | — | — | No hogging demand indicated under governing combinations; minimum bottom steel governs. |
+| Settlement | ⚠️ NOT_VERIFIED | — | — | — | — | Not performed: no soil profile/compressibility data or settlement limit supplied to this engine; a bearing-pressure PASS does not verify settlement. Supply the data, or set settlementVerifiedByEngineer=true with settlementVerificationRef citing the external check. |
+| Groundwater | ⚠️ NOT_VERIFIED | — | — | — | — | Not performed: no groundwater/table depth supplied; buoyancy/uplift and effective-stress effects are not verified. Supply the data, or set groundwaterVerifiedByEngineer=true with groundwaterVerificationRef citing the external check. |
+
+## Checks not performed by this engine
+- ⚠️ Settlement: NOT VERIFIED — Not performed: no soil profile/compressibility data or settlement limit supplied to this engine; a bearing-pressure PASS does not verify settlement. Supply the data, or set settlementVerifiedByEngineer=true with settlementVerificationRef citing the external check.
+- ⚠️ Groundwater: NOT VERIFIED — Not performed: no groundwater/table depth supplied; buoyancy/uplift and effective-stress effects are not verified. Supply the data, or set groundwaterVerifiedByEngineer=true with groundwaterVerificationRef citing the external check.
+- The computed-checks verdict above does not cover these; Overall cannot be PASS until they are closed.
+
+## High-utilization warnings (≥ 90%)
+- ⚠️ Soil bearing (GROSS) utilization 97% — technically PASS but with minimal margin. Engineer may consider increasing the plan dimensions (B/L) for robustness.
+- ⚠️ One-way shear Z utilization 97% — technically PASS but with minimal margin. Engineer may consider increasing bw or h for robustness.
 
 ## Reinforcement (bottom)
-- X: 22Ø12 @ 118 mm — As,req 2385 mm², provided 2488 mm² (PASS). Minimum steel governs.
-- Z: 18Ø12 @ 123 mm — As,req 2025 mm², provided 2036 mm² (PASS). Minimum steel governs.
+- X: 12Ø16 @ 226 mm — As,req 2385 mm², provided 2413 mm² (PASS). Minimum steel governs.
+- Z: 11Ø16 @ 208 mm — As,req 2025 mm², provided 2212 mm² (PASS). Minimum steel governs.
 
-## AUTO trials (61 recorded, 1 accepted)
-- 1750×2050×500 mm, qmax=260.81 kPa, rejected: Soil bearing (GROSS): Gross pressure incl. footing + backfill weight.
-- 2050×1750×500 mm, qmax=260.81 kPa, rejected: Soil bearing (GROSS): Gross pressure incl. footing + backfill weight.
+## AUTO trials (112 recorded, 1 accepted)
+- 2350×2450×500 mm, qmax=170.43 kPa, rejected: Soil bearing (GROSS): Gross pressure incl. weights per combination settings.
+- 2450×2350×500 mm, qmax=170.43 kPa, rejected: Soil bearing (GROSS): Gross pressure incl. weights per combination settings.
 - 2250×2650×500 mm, qmax=165.29 kPa, ACCEPTED
 
 ## Combinations used
@@ -42,6 +55,10 @@
 - ULS4 0.9D (uplift) (ULS): DL×0.9, CL×0.9
 
 ## Notes / limits
+- ULS net pressure excludes uniform footing self-weight (cancels once); factored backfill pressure on the footing is not separately verified.
+- Overall PASS requires every check, including settlement and groundwater; a computed-checks PASS alone is not a complete verification.
+- barDiaXMm/barDiaZMm are the footing BOTTOM (mat) bar diameters in X/Z (not pedestal bars); the engine provides exactly those diameters or fails explicitly — it never substitutes another diameter.
+- Axes: X/Z in plan, Y down, Fy positive compression; q=N/A+Mz·x/Iz−Mx·z/Ix; Mbase=M+r×F.
 - Code basis: ACI 318-19 / ASCE 7-16 load factors (review; SBC edition to be confirmed by engineer). SBC edition/compliance NOT claimed — confirm with responsible engineer.
 - Reference-file comparison (Excel/Robot) NOT VERIFIED unless source files are supplied and aligned.
 - AUTO: bounded trials (100 mm plan steps, 50 mm thickness steps); NOT VERIFIED items never counted as PASS and did not trigger enlargement.

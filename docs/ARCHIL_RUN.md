@@ -22,6 +22,12 @@ With a fresh API key reconnected in Muse's credential vault
   `/mnt/archil/industrial-review-agent/reports/`, so reviews survive
   between calls and can be shared.
 
+> **Historical record (2026-12-11).** Those PASS verdicts predate the
+> 2026-12-12 validation fixes and settlement/groundwater rule. Current
+> verdicts: regression/sample ⚠️ NOT VERIFIED (2 checks not performed)
+> · computed: 10 PASS / 3 NA; warehouse computed NOT_VERIFIED.
+> See `docs/V2.md`.
+
 This satisfies the hackathon's "built on Archil" requirement (disk +
 serverless exec). Record this run (terminal output / console
 screenshot) for the demo video.

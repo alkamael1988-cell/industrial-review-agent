@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "name": "ST-01-Mz270 uniaxial partial contact",
+  "mode": "MANUAL",
+  "loads": {
+    "DL": {
+      "fx": 0,
+      "fy": 540,
+      "fz": 0,
+      "mx": 0,
+      "my": 0,
+      "mz": 270
+    }
+  },
+  "combinations": [
+    {
+      "id": "PRECOMBINED SLS",
+      "level": "SLS",
+      "factors": {
+        "DL": 1
+      },
+      "atBase": true,
+      "includeWeights": false
+    }
+  ],
+  "clConfirmedDeadType": false,
+  "bMm": 3000,
+  "lMm": 2400,
+  "hMm": 500,
+  "pedestalBMm": 500,
+  "pedestalLMm": 500,
+  "pedestalOffsetXMm": 0,
+  "pedestalOffsetZMm": 0,
+  "coverMm": 60,
+  "barDiaXMm": 16,
+  "barDiaZMm": 16,
+  "qaKpa": 190,
+  "pressureBasis": "GROSS",
+  "foundingDepthMm": 500,
+  "gammaSoilKnM3": 18,
+  "gammaConcreteKnM3": 24,
+  "frictionMu": 0.45,
+  "requiredFsSliding": 1.5,
+  "requiredFsOverturning": 1.5,
+  "allowPartialContact": true,
+  "fcMpa": 30,
+  "fyMpa": 420,
+  "lambdaConcrete": 1,
+  "codeBasis": "Validation pack hand-calc comparison (not a code design basis)"
+}

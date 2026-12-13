@@ -134,23 +134,43 @@ function checkInputs(t){
                     ' — engineer must confirm which governs');
   }
   const pedBound='(?<![A-Za-z0-9_])(?:pedestal|رقبة)(?![A-Za-z0-9_])';
-  if(!new RegExp(pedBound+'\\s*:?\\s*\\d+\\s*[x×]\\s*\\d+','i').test(specText))
+  const pedDims=[...specText.matchAll(new RegExp(
+    pedBound+'\\s*:?\\s*(-?\\d+(?:\\.\\d+)?)\\s*[x×]\\s*(-?\\d+(?:\\.\\d+)?)','gi'))]
+    .map(m=>[parseFloat(m[1]),parseFloat(m[2])]);
+  if(!pedDims.length)
     problems.push(new RegExp(pedBound,'i').test(specText)
       ? 'pedestal: name present but no dimensions (e.g. pedestal 650x650)'
       : 'pedestal: missing');
+  else{
+    if(pedDims.some(([b,l])=>!(b>0&&l>0)))
+      problems.push('pedestal: dimensions must be > 0 (got '+
+        pedDims.map(d=>d.join('x')).join(', ')+')');
+    const distinctPed=[...new Set(pedDims.map(d=>d.join('x')))];
+    if(distinctPed.length>1)
+      problems.push('pedestal: contradictory dimensions '+
+        distinctPed.join(' vs ')+' — engineer must confirm which governs');
+  }
   const ALIAS={DL:'(?:DL|dead load|حمل ميت)',LL:'(?:LL|live load|حمل حي)'};
   const loadStart=c=>new RegExp(
     '^\\s*[-*•]?\\s*'+(ALIAS[c]||c)+'(?=[\\s:=]|$)','i');
   const loadPresent=c=>lines.some(l=>loadStart(c).test(l));
-  const loadFy=c=>{
+  const loadFyValues=c=>{
+    const vals=[];
     for(const line of lines){
       if(!loadStart(c).test(line)) continue;
       const m=line.match(new RegExp('\\bfy\\b\\s*[:=]?\\s*'+num,'i'))
         ||line.match(new RegExp(
           '^\\s*[-*•]?\\s*'+(ALIAS[c]||c)+'\\s*[:=]\\s*'+num,'i'));
-      if(m) return parseFloat(m[1]);
+      if(m) vals.push(parseFloat(m[1]));
     }
-    return null;};
+    return vals;};
+  const loadFy=c=>{const v=loadFyValues(c);return v.length?v[0]:null;};
+  for(const c of ['DL','LL']){
+    const distinct=[...new Set(loadFyValues(c))];
+    if(distinct.length>1)
+      problems.push('loads.'+c+'.fy: contradictory values '+
+        distinct.join(' vs ')+' — engineer must confirm which governs');
+  }
   if(loadFy('DL')===null)
     problems.push(loadPresent('DL')
       ? 'loads.DL.fy: DL present but vertical load blank (missing ≠ zero)'

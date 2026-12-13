@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "name": "RC-01 with LL.fy blank (missing, not zero)",
+  "mode": "MANUAL",
+  "loads": {
+    "DL": {
+      "fx": 0,
+      "fy": 480,
+      "fz": 0,
+      "mx": 0,
+      "my": 0,
+      "mz": 0
+    },
+    "LL": {
+      "fx": 0,
+      "fz": 0,
+      "mx": 0,
+      "my": 0,
+      "mz": 0
+    },
+    "LR": {
+      "fx": 0,
+      "fy": 15,
+      "fz": 0,
+      "mx": 0,
+      "my": 0,
+      "mz": 0
+    }
+  },
+  "combinations": [
+    {
+      "id": "SLS D+L",
+      "level": "SLS",
+      "factors": {
+        "DL": 1,
+        "LL": 1
+      }
+    },
+    {
+      "id": "ULS 1.2D+1.6L",
+      "level": "ULS",
+      "factors": {
+        "DL": 1.2,
+        "LL": 1.6
+      }
+    }
+  ],
+  "clConfirmedDeadType": false,
+  "bMm": 3000,
+  "lMm": 3000,
+  "hMm": 500,
+  "pedestalBMm": 500,
+  "pedestalLMm": 500,
+  "pedestalOffsetXMm": 0,
+  "pedestalOffsetZMm": 0,
+  "coverMm": 60,
+  "barDiaXMm": 16,
+  "barDiaZMm": 16,
+  "qaKpa": 120,
+  "pressureBasis": "GROSS",
+  "foundingDepthMm": 500,
+  "gammaSoilKnM3": 18,
+  "gammaConcreteKnM3": 24,
+  "frictionMu": 0.45,
+  "requiredFsSliding": 1.5,
+  "requiredFsOverturning": 1.5,
+  "allowPartialContact": false,
+  "fcMpa": 30,
+  "fyMpa": 420,
+  "lambdaConcrete": 1,
+  "codeBasis": "Validation pack hand-calc comparison (not a code design basis)",
+  "effectiveDepthMm": 440
+}

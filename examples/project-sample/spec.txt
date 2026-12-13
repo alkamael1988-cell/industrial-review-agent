@@ -1,0 +1,20 @@
+Warehouse footing F1 - design spec (sample)
+Mode: AUTO
+Concrete strength f'c = 30 MPa
+Steel yield fy = 420 MPa
+Concrete cover = 75 mm
+Founding depth = 1.0 m
+Pedestal 650x650 mm
+Friction mu = 0.45
+Initial footing size 2550x2550x500 mm
+barDiaXMm = 16
+barDiaZMm = 16
+gammaConcreteKnM3 = 24
+requiredFsSliding = 1.5
+requiredFsOverturning = 1.5
+lambdaConcrete = 1.0
+pedestalOffsetXMm = 0
+pedestalOffsetZMm = 0
+clConfirmedDeadType = true
+allowPartialContact = false
+pressureBasis = GROSS

@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "name": "ST-00 support A DL+LR+W+",
+  "mode": "MANUAL",
+  "loads": {
+    "DL": {
+      "fx": 0,
+      "fy": 39,
+      "fz": 0,
+      "mx": 0,
+      "my": 0,
+      "mz": 0
+    },
+    "LR": {
+      "fx": 0,
+      "fy": 36,
+      "fz": 0,
+      "mx": 0,
+      "my": 0,
+      "mz": 0
+    },
+    "WL1": {
+      "fx": 40,
+      "fy": -8,
+      "fz": 0,
+      "mx": 0,
+      "my": 0,
+      "mz": 0
+    }
+  },
+  "combinations": [
+    {
+      "id": "DL+LR+W+ diagnostic",
+      "level": "SLS",
+      "factors": {
+        "DL": 1,
+        "LR": 1,
+        "WL1": 1
+      },
+      "atBase": true
+    }
+  ],
+  "clConfirmedDeadType": false,
+  "bMm": 2000,
+  "lMm": 2000,
+  "hMm": 500,
+  "pedestalBMm": 500,
+  "pedestalLMm": 500,
+  "pedestalOffsetXMm": 0,
+  "pedestalOffsetZMm": 0,
+  "coverMm": 60,
+  "barDiaXMm": 16,
+  "barDiaZMm": 16,
+  "qaKpa": 170,
+  "pressureBasis": "GROSS",
+  "foundingDepthMm": 500,
+  "gammaSoilKnM3": 18,
+  "gammaConcreteKnM3": 24,
+  "frictionMu": 0.45,
+  "requiredFsSliding": 1.5,
+  "requiredFsOverturning": 1.5,
+  "allowPartialContact": false,
+  "fcMpa": 30,
+  "fyMpa": 420,
+  "lambdaConcrete": 1,
+  "codeBasis": "Validation pack hand-calc comparison (not a code design basis)",
+  "includeSelfWeight": false,
+  "includeBackfill": false,
+  "centralWeightKn": 40
+}

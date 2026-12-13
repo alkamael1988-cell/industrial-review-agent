@@ -33,16 +33,42 @@ PAYLOAD = [
     "industrial_review_agent/__init__.py",
     "industrial_review_agent/__main__.py",
     "industrial_review_agent/engine_port.py",
+    # __main__ imports .project_files at startup; without it the agent
+    # does not start at all in a clean environment.
+    "industrial_review_agent/project_files.py",
     "examples/regression.json",
     "examples/warehouse-wind.json",
 ]
+# Exit-code contract of `python3 -m industrial_review_agent <file> -o <r>`:
+#   0 = Overall PASS, 1 = verdict FAIL / NOT_VERIFIED (report still
+#   written — e.g. regression is NOT_VERIFIED because settlement and
+#   groundwater are not performed), 2 = input error (missing/invalid
+#   file). A crash also exits non-zero and writes no report.
+# So a plain `&&` chain would stop after regression's expected exit 1
+# and never run warehouse-wind. run_report() therefore accepts exit
+# 0/1 ONLY when a fresh, non-empty report containing the Overall
+# verdict was actually generated (any stale report is deleted first);
+# exit >1, or exit 0/1 without a valid report, is a real run error
+# and aborts the chain.
 RUN_CMD = (
-    f"cd {REMOTE_DIR} && "
+    f"cd {REMOTE_DIR} && mkdir -p reports && "
     "python3 -m industrial_review_agent --demo && "
-    "python3 -m industrial_review_agent examples/regression.json "
-    "-o reports/regression-report.md && "
-    "python3 -m industrial_review_agent examples/warehouse-wind.json "
-    "-o reports/warehouse-wind-report.md && ls -la reports"
+    "run_report() { "
+    "rm -f \"$2\"; "
+    "python3 -m industrial_review_agent \"$1\" -o \"$2\"; code=$?; "
+    "if [ \"$code\" -gt 1 ]; then "
+    "echo \"error: $1 failed to run (exit $code)\" >&2; "
+    "return \"$code\"; fi; "
+    "if [ ! -s \"$2\" ] || ! grep -q 'Overall:' \"$2\"; then "
+    "echo \"error: $1 produced no valid report (exit $code)\" >&2; "
+    "return 3; fi; "
+    "echo \"report ok: $2 (verdict exit $code; "
+    "1 = FAIL/NOT_VERIFIED, expected, not a run error)\"; "
+    "return 0; "
+    "}; "
+    "run_report examples/regression.json reports/regression-report.md && "
+    "run_report examples/warehouse-wind.json "
+    "reports/warehouse-wind-report.md && ls -la reports"
 )
 
 

@@ -450,6 +450,10 @@ def _analyse(data: ProjectData) -> None:
                               f"200–600 — check units")
     b, l, h = num("bMm"), num("lMm"), num("hMm")
     pb, pl = num("pedestalBMm"), num("pedestalLMm")
+    for fld, v in (("bMm", b), ("lMm", l), ("hMm", h),
+                   ("pedestalBMm", pb), ("pedestalLMm", pl)):
+        if v is not None and v <= 0:
+            data.conflicts.append(f"{fld}={v} must be > 0")
     if b and pb and pb >= b:
         data.conflicts.append(f"pedestalBMm={pb} >= footing bMm={b}")
     if l and pl and pl >= l:

@@ -38,7 +38,7 @@ the included runner was re-run on 2026-12-12 and gives 119 assertions,
 > shown separately. In **MANUAL** mode the entered dimensions are fixed —
 > Calculate never rewrites them; any corrected size is a separate,
 > unapplied suggestion (auto-correction stays in AUTO only). Verified:
-> verdict/MANUAL tests 28/28, validation 119/119, Python agent tests 39/39,
+> verdict/MANUAL tests 28/28, validation 119/119, Python agent tests 41/41,
 > preset-card numbers verified against the engine 26/26 (mobile 2.3.1).
 > Both apps ship in this package under `footing-apps/` with matching
 > verification evidence in `validation-evidence/`.
@@ -69,7 +69,7 @@ python3 -m industrial_review_agent examples/regression.json --json
 python3 -m industrial_review_agent examples/regression.json -o reports/out.md
 python3 -m industrial_review_agent examples/project-sample/loads.csv \
     examples/project-sample/spec.txt examples/project-sample/geotech.pdf
-python3 -m unittest discover -s tests -v            # 39 tests
+python3 -m unittest discover -s tests -v            # 41 tests
 ```
 
 Exit code is `0` only when the overall result is `PASS`. Settlement and
@@ -158,6 +158,16 @@ details: [docs/ARCHIL.md](docs/ARCHIL.md).
 - [x] Merry Shipmas v2: read real project files (PDF/TXT/CSV/JSON),
       extract gaps/contradictions with provenance, FAIL + NOT_VERIFIED
       examples, launch page — [docs/V2.md](docs/V2.md)
+
+## Developer tools
+
+**OpenCode providers** — connect an AI provider account and select a model
+for development work on this repository:
+https://opencode.ai/docs/providers/
+
+In OpenCode, run `/connect`, choose a provider and enter its credentials,
+then run `/models` to select a model. Provider credentials stay with the
+developer and are never committed to this repository.
 
 ## Limits
 

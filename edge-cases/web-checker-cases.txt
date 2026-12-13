@@ -1,0 +1,78 @@
+=== 1) Complete (expected: COMPLETE, not PASS) ===
+qa = 170 kPa
+f'c = 30 MPa
+fy = 420 MPa
+cover = 75 mm
+founding depth = 1000 mm
+pedestal 650x650 mm
+DL Fy=325.133
+LL Fy=508.356
+
+=== 2) discover is not cover (expected: coverMm: missing) ===
+qa = 170 kPa
+f'c = 30 MPa
+fy = 420 MPa
+discover 75 mm
+founding depth = 1000 mm
+pedestal 650x650 mm
+DL Fy=325.133
+LL Fy=508.356
+
+=== 3) LL qa=500 is not bearing (expected: qaKpa: missing) ===
+f'c = 30 MPa
+fy = 420 MPa
+cover = 75 mm
+founding depth = 1000 mm
+pedestal 650x650 mm
+DL Fy=325.133
+LL Fy=508.356
+LL qa=500
+
+=== 4) fy absent, only DL Fy (expected: fyMpa: missing) ===
+qa = 170 kPa
+f'c = 30 MPa
+cover = 75 mm
+founding depth = 1000 mm
+pedestal 650x650 mm
+DL Fy=325.133
+LL Fy=508.356
+
+=== 5) qa zero (expected: qaKpa: value must be > 0) ===
+qa = 0 kPa
+f'c = 30 MPa
+fy = 420 MPa
+cover = 75 mm
+founding depth = 1000 mm
+pedestal 650x650 mm
+DL Fy=325.133
+LL Fy=508.356
+
+=== 6) qa negative (expected: qaKpa: value must be > 0) ===
+qa = -120 kPa
+f'c = 30 MPa
+fy = 420 MPa
+cover = 75 mm
+founding depth = 1000 mm
+pedestal 650x650 mm
+DL Fy=325.133
+LL Fy=508.356
+
+=== 7) Empty LL (expected: loads.LL.fy blank) ===
+qa = 170 kPa
+f'c = 30 MPa
+fy = 420 MPa
+cover = 75 mm
+founding depth = 1000 mm
+pedestal 650x650 mm
+DL Fy=325.133
+LL Fy=
+
+=== 8) Conflicting qa (expected: contradictory values) ===
+qa = 170 kPa
+qa = 120 kPa
+f'c = 30 MPa
+fy = 420 MPa
+cover = 75 mm
+founding depth = 1000 mm
+pedestal 650x650 mm
+DL Fy=325.133

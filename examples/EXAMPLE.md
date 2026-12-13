@@ -1,7 +1,7 @@
 # Documented example — regression footing
 
-Input: [regression.json](regression.json) (same file as Footing Design Pro's
-`examples/regression-project.json`). Output:
+Input: [regression.json](regression.json) (same schema/example as Footing
+Design Pro's regression project, which is not part of this package). Output:
 [../reports/regression-report.md](../reports/regression-report.md).
 
 ## Hand check
@@ -18,11 +18,13 @@ DL + CL + LL = 325.133 + 30.641 + 508.356 = 864.130 kN
 example (`clConfirmedDeadType: true`); without that confirmation the agent
 reports combination coverage `NOT_VERIFIED`.
 
-## Actual run (2026-12-11, local)
+## Actual run (2026-12-11, local; verdict wording updated 2026-12-12)
 
 ```
 $ python3 -m industrial_review_agent examples/regression.json
-Overall: PASS
+Overall: NOT_VERIFIED (2 checks not performed) · computed: 10 PASS / 3 NA
+  · 2250×2650×500 mm (settlement/groundwater not attested externally,
+   so no complete PASS)
 Footing: B×L×h = 2250 × 2650 × 500 mm
 Soil bearing (GROSS): PASS — demand 165.29 kPa / capacity 170.00 kPa (SLS1 D+L)
 Sliding / Overturning: NA (zero horizontal demand / no eccentricity)
@@ -42,11 +44,15 @@ plane, net/gross basis, weights, cover/rebar).
 
 `warehouse-wind.json`: MANUAL 2600×2600×600 mm, DL 420 + LL 260 kN,
 WL1 Fx=55 kN, Fy=−40 kN (uplift), Mz=180 kN·m, with explicit SLS/ULS
-wind combinations supplied by the engineer. Actual run (2026-12-11):
+wind combinations supplied by the engineer. Actual run (2026-12-11;
+verdict wording and numbers updated 2026-12-12 after the validation
+fixes and the settlement/groundwater rule):
 
 ```
-✅ PASS · 2600×2600×600 mm · ➖ 1 NA · ✅ 12 PASS · no input gaps
-Soil bearing qmax 135.70/200 kPa · Sliding FS 7.69 · Overturning FS 8.31
+⚠️ Overall: NOT_VERIFIED (2 checks not performed) · computed:
+  12 PASS / 1 NOT_VERIFIED · 2600×2600×600 mm
+Soil bearing qmax 145.83/200 kPa · Sliding FS 7.69 · Overturning FS 5.73
+(computed NOT_VERIFIED = top steel / partial contact in 0.9D+W)
 ```
 
 MANUAL dimensions are kept exactly; remove the explicit combinations

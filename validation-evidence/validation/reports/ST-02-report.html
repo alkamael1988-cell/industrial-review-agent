@@ -1,0 +1,33 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>Footing Design Pro — ST-02 r x F transfer + sliding</title>
+<style>body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:#15222E;margin:24px;font-size:13px}
+h1{font-size:20px;color:#0E2A47;margin:0}h2{font-size:15px;color:#0E2A47;border-bottom:2.5px solid #EA580C;padding-bottom:4px;margin:18px 0 8px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}th{background:#EAF0F6;color:#0E2A47;border:1px solid #C4D2DF;padding:6px}
+td{border:1px solid #C4D2DF;padding:6px;vertical-align:top}.PASS{color:#177245;font-weight:700}
+.FAIL{color:#C22F2F;font-weight:700}.NOT_VERIFIED{color:#A86A04;font-weight:700}.NA{color:#5C6A75}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px 18px}
+.disc{background:#FFF6E0;border:1px solid #E8A33D;border-radius:6px;padding:10px 13px;margin-top:16px;line-height:1.7}
+@page{size:A4;margin:12mm}@media print{body{margin:0}}</style></head><body>
+<h1>Footing Design Pro — مذكرة حساب قاعدة (نموذج استيل ST-02)</h1>
+<p>ST-02 r x F transfer + sliding · الحكم الكلي: <b class="NOT_VERIFIED">NOT_VERIFIED</b> (2 فحص غير منفذ: الهبوط والمياه الجوفية) · الفحوص المحسوبة: <b class="NOT_VERIFIED">NOT_VERIFIED</b> · الوضع: MANUAL</p>
+<div class="kv">
+<div>مقاس الإدخال: <b dir="ltr">3000×2400×500 mm</b></div>
+<div>المقاس المعتمد: <b dir="ltr">3000×2400×500 mm</b></div>
+<div>الرقبة/القاعدة المعدنية: <b dir="ltr">500×500 mm</b></div>
+<div>qa: <b dir="ltr">170 kPa (GROSS)</b></div>
+<div>f′c / fy: <b dir="ltr">30 / 420 MPa</b></div>
+<div>الأوزان: مركزية <b dir="ltr">180 kN</b>، ذاتية off، ردم off</div>
+<div>نقطة الحمل r: <b dir="ltr">0, -1200, 0 mm</b></div>
+</div>
+<p>المحاور: X/Z في المسقط، Y لأسفل، Fy موجبة ضغط، q=N/A+Mz·x/Iz−Mx·z/Ix، Mbase=M+r×F. التلامس الجزئي يُحل بضغط انضغاطي فقط مع اتزان القوة والعزوم.</p>
+<h2>الأحمال (kN, kN·m)</h2>
+<table><tr><th>Case</th><th>Fx</th><th>Fy</th><th>Fz</th><th>Mx</th><th>My</th><th>Mz</th></tr><tr><td><b>DL</b></td><td>80.0</td><td>420.0</td><td>-30.0</td><td>20.0</td><td>0.0</td><td>-40.0</td></tr></table>
+<h2>نتائج التركيبات عند قاع الأساس</h2>
+<table><tr><th>Combination</th><th>N kN</th><th>Mx</th><th>Mz</th><th>qmax kPa</th><th>qmin kPa</th><th>Contact %</th><th>qmax at</th></tr><tr><td><b>SLS at pedestal top</b> (SLS)</td><td>600.0</td><td>56.0</td><td>56.0</td><td>118.33</td><td>48.33</td><td>100.0</td><td>+X,-Z</td></tr></table>
+<h2>الفحوصات</h2>
+<table><tr><th>Check</th><th>Status</th><th>Demand</th><th>Capacity</th><th>Governing</th></tr><tr><td><b>Load combination coverage</b><br><small>All non-zero cases covered by explicit combinations.</small></td><td class="PASS">PASS</td><td>— </td><td>—</td><td>—</td></tr><tr><td><b>SLS/ULS combinations present</b><br><small>Both SLS and ULS combinations are required (1 SLS, 0 ULS evaluated).</small></td><td class="NOT_VERIFIED">NOT VERIFIED</td><td>— </td><td>—</td><td>—</td></tr><tr><td><b>Soil bearing (GROSS)</b><br><small>Gross pressure incl. weights per combination settings.</small></td><td class="PASS">PASS</td><td>118.33 kPa</td><td>170.00</td><td>SLS at pedestal top</td></tr><tr><td><b>Uplift / contact</b><br><small>Full contact, qmin ≥ 0.</small></td><td class="PASS">PASS</td><td>48.33 kPa</td><td>0.00</td><td>—</td></tr><tr><td><b>Sliding</b><br><small>FS = R/H = μ·N/H, μ=0.35 (passive pressure / shear key ignored; N≤0 gives FS=0).</small></td><td class="PASS">PASS</td><td>2.46 FS</td><td>1.50</td><td>SLS at pedestal top</td></tr><tr><td><b>Overturning</b><br><small>FS = (D/2)/|e| resultant method, worst axis.</small></td><td class="PASS">PASS</td><td>12.86 FS</td><td>1.50</td><td>SLS at pedestal top</td></tr><tr><td><b>One-way shear X</b><br><small>No ULS combination evaluated.</small></td><td class="NOT_VERIFIED">NOT VERIFIED</td><td>— </td><td>—</td><td>—</td></tr><tr><td><b>One-way shear Z</b><br><small>No ULS combination evaluated.</small></td><td class="NOT_VERIFIED">NOT VERIFIED</td><td>— </td><td>—</td><td>—</td></tr><tr><td><b>Punching shear</b><br><small>No ULS combination evaluated.</small></td><td class="NOT_VERIFIED">NOT VERIFIED</td><td>— </td><td>—</td><td>—</td></tr><tr><td><b>Flexure X</b><br><small>No ULS combination evaluated.</small></td><td class="NOT_VERIFIED">NOT VERIFIED</td><td>— </td><td>—</td><td>—</td></tr><tr><td><b>Flexure Z</b><br><small>No ULS combination evaluated.</small></td><td class="NOT_VERIFIED">NOT VERIFIED</td><td>— </td><td>—</td><td>—</td></tr><tr><td><b>Settlement</b><br><small>Not performed: no soil profile/compressibility data or settlement limit supplied to this engine; a bearing-pressure PASS does not verify settlement. Supply the data, or set settlementVerifiedByEngineer=true with settlementVerificationRef citing the external check.</small></td><td class="NOT_VERIFIED">NOT VERIFIED</td><td>— </td><td>—</td><td>—</td></tr><tr><td><b>Groundwater</b><br><small>Not performed: no groundwater/table depth supplied; buoyancy/uplift and effective-stress effects are not verified. Supply the data, or set groundwaterVerifiedByEngineer=true with groundwaterVerificationRef citing the external check.</small></td><td class="NOT_VERIFIED">NOT VERIFIED</td><td>— </td><td>—</td><td>—</td></tr></table>
+
+
+<h2>ملاحظات</h2><ul><li>Overall PASS requires every check, including settlement and groundwater; a computed-checks PASS alone is not a complete verification.</li><li>Axes: X/Z in plan, Y down, Fy positive compression; q=N/A+Mz·x/Iz−Mx·z/Ix; Mbase=M+r×F.</li><li>Code basis: Validation pack hand-calc comparison (not a code design basis). SBC edition/compliance NOT claimed — confirm with responsible engineer.</li><li>Reference-file comparison (Excel/Robot) NOT VERIFIED unless source files are supplied and aligned.</li></ul>
+<div class="disc">تنبيه: مذكرة حساب أولية للمراجعة الهندسية فقط — NOT FOR CONSTRUCTION. مطابقة SBC غير مؤكدة؛ يجب تأكيد إصدار الكود الحاكم واعتماد المهندس المسؤول قبل أي استخدام إنشائي.</div>
+</body></html>

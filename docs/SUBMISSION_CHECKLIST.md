@@ -8,7 +8,8 @@ Asia/Riyadh.** Official requirements: https://archil.com/holiday-hackathon
       line, `--demo`, `--summary`, friendly errors
 - [x] Two examples: regression (AUTO, matches Kotlin engine) and
       warehouse wind (MANUAL, sliding/overturning PASS)
-- [x] Tests: 10/10 passing (`python3 -m unittest discover -s tests`)
+- [x] Tests: 10/10 passing at that time (2026-12-11); current suite
+      is 39 tests (`python3 -m unittest discover -s tests`)
 - [x] `archil_run.py` integration prepared; `--dry-run` verified
 - [x] README, video script, X post draft, this checklist
 
@@ -26,11 +27,13 @@ Asia/Riyadh.** Official requirements: https://archil.com/holiday-hackathon
 - [x] Public GitHub repo:
       https://github.com/alkamael1988-cell/industrial-review-agent
 - [x] YouTube demo uploaded (unlisted) to KAMEL ENG OMAR:
-      https://youtu.be/1tcSnOcvDIM
+      https://youtu.be/shff-U0YcTk
 - [x] X post live from @amros4567 with repo + video links, @archildata,
       #ArchilHolidayHack:
       https://x.com/amros4567/status/2131438183162192263
 
 ## After Archil
-- [ ] Merry Shipmas (Dec 12–20): read free-form project files, extract
-      gaps/conflicts, launch page, first real users
+- [x] Merry Shipmas v2 built 2026-12-12: project-file reading,
+      gaps/conflicts, launch page — sample verdict ⚠️ NOT VERIFIED
+      (computed checks PASS, Settlement/Groundwater not performed);
+      see [V2.md](V2.md). Submission still to complete by Dec 20.

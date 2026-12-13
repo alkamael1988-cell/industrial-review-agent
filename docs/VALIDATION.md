@@ -1,23 +1,30 @@
 # Footing Design Pro — تقرير تنفيذ حزمة التحقق قبل المسابقة
 
-حزمة: `Footing_Design_Pro_Competition_Validation.md` (RC-01..03، ST-00..05، EXT-01).
+حزمة التحقق الأصلية Footing_Design_Pro_Competition_Validation.md (RC-01..03، ST-00..05، EXT-01؛ ملف الحزمة الأصلي غير مرفق، لكن حالاتها ومشغّلها مرفقان في `validation-evidence/`).
 هذه حزمة تحقق حسابية، **ليست اعتماد تصميم** ولا إثبات مطابقة كودية (SBC/ACI) للتنفيذ.
 
 ## المنهجية
 
 1. **النتيجة الأولى سُجّلت قبل أي تعديل** على المحرك الأصلي
    (sha256 `f30f7532…9278eb6`) بأفضل تمثيل ممكن في مخططه القائم آنذاك،
-   وحُفظت كاملة في `validation/baseline-before.json`. لم تُضبط أي ثوابت.
+   وحُفظت كاملة في `validation-evidence/validation/baseline-before.json`. لم تُضبط أي ثوابت.
    غياب مزايا (PRECOMBINED/عند القاع/إيقاف الأوزان/متجه r/مدخل ناقص)
    ظهر في النتيجة الأولى كما هو.
-2. ثم أُصلح `engine.js` والواجهة (`index.html` = `footing-design-pro-desktop.html`،
+2. ثم أُصلح `validation-evidence/engine.js` والواجهة
+   (`validation-evidence/index.html` = `validation-evidence/footing-design-pro-desktop.html`،
    المحرك مضمّن حرفياً) وبورت بايثون
-   (`industrial-review-agent/industrial_review_agent/engine_port.py`) للمطابقة.
-3. إعادة التشغيل: `node test-validation.js` — **118 تأكيداً ناجحاً، 0 فشل**
+   (`industrial_review_agent/engine_port.py`) للمطابقة.
+3. إعادة التشغيل: `cd validation-evidence && node test-validation.js` —
+   التشغيل الأصلي **118 تأكيداً ناجحاً، 0 فشل**؛ أُعيد تشغيل المشغّل
+   المرفق في 2026-12-12 فأعطى **119 تأكيداً ناجحاً، 0 فشل**
    (سماحيات القسم 5: ‏0.05 kN/kN·m/kPa، ‏0.0005 MPa، ‏0.5 مم، ‏0.001 نسبة).
-   ملفات مشروع صغيرة لكل حالة في `validation/cases/` (20 ملفاً شاملاً المتغيرات).
-   تقارير نموذج خرساني واستيل: `validation/reports/RC-01-report.html/.pdf`
-   و`ST-02-report.html/.pdf` (توليد: `node validation/make-reports.js`).
+   ملفات مشروع صغيرة لكل حالة في `validation-evidence/validation/cases/` (20 ملفاً شاملاً المتغيرات).
+   تقارير نموذج خرساني واستيل في `validation-evidence/validation/reports/`:
+   `validation-evidence/validation/reports/RC-01-report.html` و
+   `validation-evidence/validation/reports/RC-01-report.pdf` و
+   `validation-evidence/validation/reports/ST-02-report.html` و
+   `validation-evidence/validation/reports/ST-02-report.pdf`
+   (توليد: `cd validation-evidence && node validation/make-reports.js`).
 
 ## ما أُصلح
 
@@ -50,7 +57,7 @@
   الحفظ/إعادة الفتح يحفظان الحقول المتقدمة والفراغات والتركيبات؛
   تغيير أي مدخل يُظهر تنبيه «النتيجة المعروضة غير محدّثة» وتنزيل
   التقرير يعيد الحساب أولاً إن كانت النتيجة قديمة.
-  (تحقق ساكن + فحص صياغة في `test-validation.js`؛ لم يُختبر بصرياً في متصفح حي هنا.)
+  (تحقق ساكن + فحص صياغة في `validation-evidence/test-validation.js`؛ لم يُختبر بصرياً في متصفح حي هنا.)
 - **طلب الخرسانة**: غلاف على كل تركيبات ULS (لا أكبر Pu فقط)، تكامل
   دقيق لمستوى الضغط الانضغاطي شاملاً التلامس الجزئي، ثقب بعزمين
   غير متوازنين بصيغ γv/J للاتجاهين، ومساعد `flexureCapacity` لحديد معطى.
@@ -89,12 +96,14 @@ FS انزلاق = 0.45×107/40 = 1.204 < 1.5 المطلوب افتراضياً �
 - مثال warehouse-wind (مدخلاته لم تُغيّر): qmax ‏135.70 ← **145.83 kPa**،
   والحالة العامة PASS ← **NOT VERIFIED** (تسليح علوي، تلامس جزئي في
   0.9D+W)؛ التحمل/الانزلاق/الانقلاب PASS. حُدّثت التوقعات في
-  `test-engine.js` واختبارات بايثون والـdemo مع تعليل.
+  اختبارات بايثون والـdemo مع تعليل.
 - أمثلة سطح المكتب 02/03/04 والبريستات: قُلبت إشارة Mz المدخلة
   (−120→+120 إلخ) لحفظ اتجاه الانقلاب المقصود أصلاً تحت المحاور
   الصحيحة؛ qmax كما كان. مثال الزلزال 03 صار PASS عاماً لأن طلب
   الخرسانة صار يُكامل فوق التلامس الجزئي بدل NOT VERIFIED خارج الـkern.
-- regression (جاذبية فقط) لم يتغير: PASS ‏2250×2650×500، qmax=165.29.
+- regression (جاذبية فقط) لم يتغير حسابياً: فحوص محسوبة PASS
+  ‏2250×2650×500، qmax=165.29؛ لكن الحكم العام الحالي (2026-12-12)
+  NOT_VERIFIED لأن الهبوط والمياه الجوفية غير منفذين.
 
 ## حدود ما زالت قائمة (لا تُعرض كاعتماد)
 
@@ -110,10 +119,14 @@ FS انزلاق = 0.45×107/40 = 1.204 < 1.5 المطلوب افتراضياً �
 
 ## ملفات
 
-- المحرك: `engine.js` (sha256 `41c1eebd…f24aa6`)، الواجهة `index.html`
-  (sha256 `b9fe0993…3e`) ونسختها المستقلة المطابقة.
-- الاختبارات: `test-validation.js` (118 تأكيداً)، `test-engine.js`،
-  بايثون: `python3 -m unittest discover -s tests` في industrial-review-agent (13 اختباراً).
-- الحالات: `validation/cases/*.json`؛ النتيجة الأولى:
-  `validation/baseline-before.json`؛ التقارير: `validation/reports/`.
+- المحرك المرفق: `validation-evidence/engine.js`
+  (sha256 `d64676c6…fe854a`)، الواجهة `validation-evidence/index.html`
+  (sha256 `1e8918b8…cc5777`) ونسختها المستقلة المطابقة
+  `validation-evidence/footing-design-pro-desktop.html`.
+- الاختبارات: `validation-evidence/test-validation.js`
+  (119 تأكيداً عند إعادة التشغيل في 2026-12-12)،
+  بايثون: `python3 -m unittest discover -s tests` (39 اختباراً).
+- الحالات: `validation-evidence/validation/cases/*.json`؛ النتيجة الأولى:
+  `validation-evidence/validation/baseline-before.json`؛ التقارير:
+  `validation-evidence/validation/reports/`.
 - لم يُنشر أي شيء علناً.

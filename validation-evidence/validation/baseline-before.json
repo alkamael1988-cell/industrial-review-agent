@@ -1,0 +1,1679 @@
+{
+  "engineSha256": "f30f7532c3bd4ba89ea79084e07197b1b1c2dae49f3476a7ebe2301389278eb6",
+  "note": "First run on unmodified engine; best-effort mapping to existing schema (no PRECOMBINED/at-base/no-weight/r-vector/missing-component features existed).",
+  "cases": {
+    "RC-01": {
+      "overall": "PASS",
+      "bMm": 3000,
+      "lMm": 3000,
+      "hMm": 500,
+      "gaps": [],
+      "bearing": {
+        "status": "PASS",
+        "demand": 78.66666666666667,
+        "capacity": 120,
+        "unit": "kPa",
+        "combination": "SLS D+L",
+        "reason": "Gross pressure incl. footing + backfill weight."
+      },
+      "uplift": {
+        "status": "PASS",
+        "demand": 78.66666666666667,
+        "capacity": 0,
+        "unit": "kPa",
+        "combination": "",
+        "reason": "Full contact, qmin ≥ 0."
+      },
+      "sliding": {
+        "status": "NA",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "Zero horizontal demand in all SLS combinations."
+      },
+      "overturning": {
+        "status": "NA",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No eccentricity in SLS combinations."
+      },
+      "shearX": {
+        "status": "PASS",
+        "demand": 209.4079999999926,
+        "capacity": 905.0567540215364,
+        "unit": "kN",
+        "combination": "ULS 1.2D+1.6L",
+        "reason": "ACI 318-19 §22.5, φVc=0.75·0.17λ√f'c·b·d, section at d from face."
+      },
+      "shearZ": {
+        "status": "PASS",
+        "demand": 213.50400000001048,
+        "capacity": 871.5361335022203,
+        "unit": "kN",
+        "combination": "ULS 1.2D+1.6L",
+        "reason": "ACI 318-19 §22.5, φVc=0.75·0.17λ√f'c·b·d, section at d from face."
+      },
+      "punching": {
+        "status": "PASS",
+        "demand": 0.4435853957363391,
+        "capacity": 1.3556133298252862,
+        "unit": "MPa",
+        "combination": "ULS 1.2D+1.6L",
+        "reason": "ACI 318-19 §22.6; bo=3696 mm, αs=40 interior assumed, γv=0.40, J approximated."
+      },
+      "flexureX": {
+        "status": "PASS",
+        "demand": 199.99999999999997,
+        "capacity": null,
+        "unit": "kN·m",
+        "combination": "ULS 1.2D+1.6L",
+        "reason": "As,req=2700 mm², provided 24Ø12 (2714 mm²) @ 125 mm. Minimum steel governs."
+      },
+      "flexureZ": {
+        "status": "PASS",
+        "demand": 199.99999999999994,
+        "capacity": null,
+        "unit": "kN·m",
+        "combination": "ULS 1.2D+1.6L",
+        "reason": "As,req=2700 mm², provided 24Ø12 (2714 mm²) @ 125 mm. Minimum steel governs."
+      },
+      "coverage": {
+        "status": "PASS",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "All non-zero cases covered by explicit combinations."
+      },
+      "trials": []
+    },
+    "RC-01-missing-LL.fy": {
+      "overall": "PASS",
+      "bMm": 3000,
+      "lMm": 3000,
+      "hMm": 500,
+      "gaps": [],
+      "bearing": {
+        "status": "PASS",
+        "demand": 65.33333333333333,
+        "capacity": 120,
+        "unit": "kPa",
+        "combination": "SLS D+L",
+        "reason": "Gross pressure incl. footing + backfill weight."
+      },
+      "uplift": {
+        "status": "PASS",
+        "demand": 65.33333333333333,
+        "capacity": 0,
+        "unit": "kPa",
+        "combination": "",
+        "reason": "Full contact, qmin ≥ 0."
+      },
+      "sliding": {
+        "status": "NA",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "Zero horizontal demand in all SLS combinations."
+      },
+      "overturning": {
+        "status": "NA",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No eccentricity in SLS combinations."
+      },
+      "shearX": {
+        "status": "PASS",
+        "demand": 157.05600000000004,
+        "capacity": 905.0567540215364,
+        "unit": "kN",
+        "combination": "ULS 1.2D+1.6L",
+        "reason": "ACI 318-19 §22.5, φVc=0.75·0.17λ√f'c·b·d, section at d from face."
+      },
+      "shearZ": {
+        "status": "PASS",
+        "demand": 160.12800000000624,
+        "capacity": 871.5361335022203,
+        "unit": "kN",
+        "combination": "ULS 1.2D+1.6L",
+        "reason": "ACI 318-19 §22.5, φVc=0.75·0.17λ√f'c·b·d, section at d from face."
+      },
+      "punching": {
+        "status": "PASS",
+        "demand": 0.33268904680225436,
+        "capacity": 1.3556133298252862,
+        "unit": "MPa",
+        "combination": "ULS 1.2D+1.6L",
+        "reason": "ACI 318-19 §22.6; bo=3696 mm, αs=40 interior assumed, γv=0.40, J approximated."
+      },
+      "flexureX": {
+        "status": "PASS",
+        "demand": 149.99999999999957,
+        "capacity": null,
+        "unit": "kN·m",
+        "combination": "ULS 1.2D+1.6L",
+        "reason": "As,req=2700 mm², provided 24Ø12 (2714 mm²) @ 125 mm. Minimum steel governs."
+      },
+      "flexureZ": {
+        "status": "PASS",
+        "demand": 149.99999999999983,
+        "capacity": null,
+        "unit": "kN·m",
+        "combination": "ULS 1.2D+1.6L",
+        "reason": "As,req=2700 mm², provided 24Ø12 (2714 mm²) @ 125 mm. Minimum steel governs."
+      },
+      "coverage": {
+        "status": "PASS",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "All non-zero cases covered by explicit combinations."
+      },
+      "trials": []
+    },
+    "RC-02": {
+      "overall": "FAIL",
+      "bMm": 3000,
+      "lMm": 2400,
+      "hMm": 500,
+      "gaps": [],
+      "bearing": {
+        "status": "FAIL",
+        "demand": 203.66666666666669,
+        "capacity": 180,
+        "unit": "kPa",
+        "combination": "PRECOMBINED (attempt)",
+        "reason": "Gross pressure incl. footing + backfill weight."
+      },
+      "uplift": {
+        "status": "PASS",
+        "demand": 70.33333333333333,
+        "capacity": 0,
+        "unit": "kPa",
+        "combination": "",
+        "reason": "Full contact, qmin ≥ 0."
+      },
+      "sliding": {
+        "status": "NA",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "Zero horizontal demand in all SLS combinations."
+      },
+      "overturning": {
+        "status": "PASS",
+        "demand": 9.863999999999999,
+        "capacity": 1.5,
+        "unit": "FS",
+        "combination": "PRECOMBINED (attempt)",
+        "reason": "FS = (D/2)/|e| resultant method."
+      },
+      "shearX": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "shearZ": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "punching": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "flexureX": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "flexureZ": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "coverage": {
+        "status": "PASS",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "All non-zero cases covered by explicit combinations."
+      },
+      "trials": []
+    },
+    "RC-02-Mz-reversed": {
+      "overall": "FAIL",
+      "bMm": 3000,
+      "lMm": 2400,
+      "hMm": 500,
+      "gaps": [],
+      "bearing": {
+        "status": "FAIL",
+        "demand": 203.66666666666669,
+        "capacity": 180,
+        "unit": "kPa",
+        "combination": "PRECOMBINED (attempt)",
+        "reason": "Gross pressure incl. footing + backfill weight."
+      },
+      "uplift": {
+        "status": "PASS",
+        "demand": 70.33333333333333,
+        "capacity": 0,
+        "unit": "kPa",
+        "combination": "",
+        "reason": "Full contact, qmin ≥ 0."
+      },
+      "sliding": {
+        "status": "NA",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "Zero horizontal demand in all SLS combinations."
+      },
+      "overturning": {
+        "status": "PASS",
+        "demand": 9.863999999999999,
+        "capacity": 1.5,
+        "unit": "FS",
+        "combination": "PRECOMBINED (attempt)",
+        "reason": "FS = (D/2)/|e| resultant method."
+      },
+      "shearX": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "shearZ": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "punching": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "flexureX": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "flexureZ": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "coverage": {
+        "status": "PASS",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "All non-zero cases covered by explicit combinations."
+      },
+      "trials": []
+    },
+    "RC-03-MANUAL-2300": {
+      "overall": "FAIL",
+      "bMm": 2300,
+      "lMm": 2300,
+      "hMm": 500,
+      "gaps": [],
+      "bearing": {
+        "status": "FAIL",
+        "demand": 125.42155009451798,
+        "capacity": 120,
+        "unit": "kPa",
+        "combination": "SLS D",
+        "reason": "Gross pressure incl. footing + backfill weight."
+      },
+      "uplift": {
+        "status": "PASS",
+        "demand": 125.42155009451798,
+        "capacity": 0,
+        "unit": "kPa",
+        "combination": "",
+        "reason": "Full contact, qmin ≥ 0."
+      },
+      "sliding": {
+        "status": "NA",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "Zero horizontal demand in all SLS combinations."
+      },
+      "overturning": {
+        "status": "NA",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No eccentricity in SLS combinations."
+      },
+      "shearX": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "shearZ": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "punching": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "flexureX": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "flexureZ": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "coverage": {
+        "status": "PASS",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "All non-zero cases covered by explicit combinations."
+      },
+      "trials": []
+    },
+    "RC-03-AUTO": {
+      "overall": "NOT_VERIFIED",
+      "bMm": 2200,
+      "lMm": 2600,
+      "hMm": 500,
+      "gaps": [],
+      "bearing": {
+        "status": "PASS",
+        "demand": 116.89510489510488,
+        "capacity": 120,
+        "unit": "kPa",
+        "combination": "SLS D",
+        "reason": "Gross pressure incl. footing + backfill weight."
+      },
+      "uplift": {
+        "status": "PASS",
+        "demand": 116.89510489510488,
+        "capacity": 0,
+        "unit": "kPa",
+        "combination": "",
+        "reason": "Full contact, qmin ≥ 0."
+      },
+      "sliding": {
+        "status": "NA",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "Zero horizontal demand in all SLS combinations."
+      },
+      "overturning": {
+        "status": "NA",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No eccentricity in SLS combinations."
+      },
+      "shearX": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "shearZ": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "punching": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "flexureX": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "flexureZ": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "coverage": {
+        "status": "PASS",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "All non-zero cases covered by explicit combinations."
+      },
+      "trials": [
+        {
+          "bMm": 800,
+          "lMm": 800,
+          "hMm": 500,
+          "qMaxKpa": 949.4999999999998,
+          "footingWeightKn": 7.6800000000000015,
+          "backfillWeightKn": 0,
+          "governing": "Soil bearing (GROSS)",
+          "accepted": false,
+          "rejectionReason": "Soil bearing (GROSS): Gross pressure incl. footing + backfill weight."
+        },
+        {
+          "bMm": 800,
+          "lMm": 900,
+          "hMm": 500,
+          "qMaxKpa": 845.3333333333333,
+          "footingWeightKn": 8.64,
+          "backfillWeightKn": 0,
+          "governing": "Soil bearing (GROSS)",
+          "accepted": false,
+          "rejectionReason": "Soil bearing (GROSS): Gross pressure incl. footing + backfill weight."
+        },
+        {
+          "bMm": 900,
+          "lMm": 800,
+          "hMm": 500,
+          "qMaxKpa": 845.3333333333333,
+          "footingWeightKn": 8.64,
+          "backfillWeightKn": 0,
+          "governing": "Soil bearing (GROSS)",
+          "accepted": false,
+          "rejectionReason": "Soil bearing (GROSS): Gross pressure incl. footing + backfill weight."
+        },
+        {
+          "bMm": 800,
+          "lMm": 1000,
+          "hMm": 500,
+          "qMaxKpa": 762,
+          "footingWeightKn": 9.600000000000001,
+          "backfillWeightKn": 0,
+          "governing": "Soil bearing (GROSS)",
+          "accepted": false,
+          "rejectionReason": "Soil bearing (GROSS): Gross pressure incl. footing + backfill weight."
+        },
+        {
+          "bMm": 1000,
+          "lMm": 800,
+          "hMm": 500,
+          "qMaxKpa": 762,
+          "footingWeightKn": 9.600000000000001,
+          "backfillWeightKn": 0,
+          "governing": "Soil bearing (GROSS)",
+          "accepted": false,
+          "rejectionReason": "Soil bearing (GROSS): Gross pressure incl. footing + backfill weight."
+        },
+        {
+          "bMm": 900,
+          "lMm": 900,
+          "hMm": 500,
+          "qMaxKpa": 752.7407407407408,
+          "footingWeightKn": 9.72,
+          "backfillWeightKn": 0,
+          "governing": "Soil bearing (GROSS)",
+          "accepted": false,
+          "rejectionReason": "Soil bearing (GROSS): Gross pressure incl. footing + backfill weight."
+        },
+        {
+          "bMm": 900,
+          "lMm": 1000,
+          "hMm": 500,
+          "qMaxKpa": 678.6666666666666,
+          "footingWeightKn": 10.8,
+          "backfillWeightKn": 0,
+          "governing": "Soil bearing (GROSS)",
+          "accepted": false,
+          "rejectionReason": "Soil bearing (GROSS): Gross pressure incl. footing + backfill weight."
+        },
+        {
+          "bMm": 1000,
+          "lMm": 900,
+          "hMm": 500,
+          "qMaxKpa": 678.6666666666666,
+          "footingWeightKn": 10.8,
+          "backfillWeightKn": 0,
+          "governing": "Soil bearing (GROSS)",
+          "accepted": false,
+          "rejectionReason": "Soil bearing (GROSS): Gross pressure incl. footing + backfill weight."
+        }
+      ]
+    },
+    "ST-00-A": {
+      "overall": "FAIL",
+      "bMm": 2000,
+      "lMm": 2000,
+      "hMm": 500,
+      "gaps": [],
+      "bearing": {
+        "status": "PASS",
+        "demand": 43.75,
+        "capacity": 170,
+        "unit": "kPa",
+        "combination": "DL+LR+W+",
+        "reason": "Gross pressure incl. footing + backfill weight."
+      },
+      "uplift": {
+        "status": "PASS",
+        "demand": 13.75,
+        "capacity": 0,
+        "unit": "kPa",
+        "combination": "",
+        "reason": "Full contact, qmin ≥ 0."
+      },
+      "sliding": {
+        "status": "FAIL",
+        "demand": 1.29375,
+        "capacity": 1.5,
+        "unit": "FS",
+        "combination": "DL+LR+W+",
+        "reason": "FS = μ·P/H, μ=0.45 (passive pressure ignored)."
+      },
+      "overturning": {
+        "status": "PASS",
+        "demand": 5.75,
+        "capacity": 1.5,
+        "unit": "FS",
+        "combination": "DL+LR+W+",
+        "reason": "FS = (D/2)/|e| resultant method."
+      },
+      "shearX": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "shearZ": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "punching": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "flexureX": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "flexureZ": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "coverage": {
+        "status": "PASS",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "All non-zero cases covered by explicit combinations."
+      },
+      "trials": []
+    },
+    "ST-00-B": {
+      "overall": "NOT_VERIFIED",
+      "bMm": 2000,
+      "lMm": 2000,
+      "hMm": 500,
+      "gaps": [],
+      "bearing": {
+        "status": "PASS",
+        "demand": 32.75,
+        "capacity": 170,
+        "unit": "kPa",
+        "combination": "DL+LR+W+",
+        "reason": "Gross pressure incl. footing + backfill weight."
+      },
+      "uplift": {
+        "status": "PASS",
+        "demand": 32.75,
+        "capacity": 0,
+        "unit": "kPa",
+        "combination": "",
+        "reason": "Full contact, qmin ≥ 0."
+      },
+      "sliding": {
+        "status": "NA",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "Zero horizontal demand in all SLS combinations."
+      },
+      "overturning": {
+        "status": "NA",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No eccentricity in SLS combinations."
+      },
+      "shearX": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "shearZ": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "punching": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "flexureX": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "flexureZ": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "coverage": {
+        "status": "PASS",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "All non-zero cases covered by explicit combinations."
+      },
+      "trials": []
+    },
+    "ST-01": {
+      "overall": "FAIL",
+      "bMm": 3000,
+      "lMm": 2400,
+      "hMm": 500,
+      "gaps": [],
+      "bearing": {
+        "status": "FAIL",
+        "demand": 203.87878787878788,
+        "capacity": 190,
+        "unit": "kPa",
+        "combination": "PRECOMBINED (attempt)",
+        "reason": "Gross pressure incl. footing + backfill weight."
+      },
+      "uplift": {
+        "status": "PASS",
+        "demand": 0,
+        "capacity": 0,
+        "unit": "kPa",
+        "combination": "",
+        "reason": "Partial contact explicitly allowed; uniaxial qmax used."
+      },
+      "sliding": {
+        "status": "NA",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "Zero horizontal demand in all SLS combinations."
+      },
+      "overturning": {
+        "status": "PASS",
+        "demand": 2.32,
+        "capacity": 1.5,
+        "unit": "FS",
+        "combination": "PRECOMBINED (attempt)",
+        "reason": "FS = (D/2)/|e| resultant method."
+      },
+      "shearX": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "shearZ": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "punching": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "flexureX": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "flexureZ": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "coverage": {
+        "status": "PASS",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "All non-zero cases covered by explicit combinations."
+      },
+      "trials": []
+    },
+    "ST-01-Mz270": {
+      "overall": "NOT_VERIFIED",
+      "bMm": 3000,
+      "lMm": 2400,
+      "hMm": 500,
+      "gaps": [],
+      "bearing": {
+        "status": "PASS",
+        "demand": 162,
+        "capacity": 190,
+        "unit": "kPa",
+        "combination": "PRECOMBINED (attempt)",
+        "reason": "Gross pressure incl. footing + backfill weight."
+      },
+      "uplift": {
+        "status": "PASS",
+        "demand": 12,
+        "capacity": 0,
+        "unit": "kPa",
+        "combination": "",
+        "reason": "Full contact, qmin ≥ 0."
+      },
+      "sliding": {
+        "status": "NA",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "Zero horizontal demand in all SLS combinations."
+      },
+      "overturning": {
+        "status": "PASS",
+        "demand": 3.48,
+        "capacity": 1.5,
+        "unit": "FS",
+        "combination": "PRECOMBINED (attempt)",
+        "reason": "FS = (D/2)/|e| resultant method."
+      },
+      "shearX": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "shearZ": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "punching": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "flexureX": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "flexureZ": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "coverage": {
+        "status": "PASS",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "All non-zero cases covered by explicit combinations."
+      },
+      "trials": []
+    },
+    "ST-01-Mz810": {
+      "overall": "FAIL",
+      "bMm": 3000,
+      "lMm": 2400,
+      "hMm": 500,
+      "gaps": [],
+      "bearing": {
+        "status": "FAIL",
+        "demand": 841.0000000000001,
+        "capacity": 190,
+        "unit": "kPa",
+        "combination": "PRECOMBINED (attempt)",
+        "reason": "Gross pressure incl. footing + backfill weight."
+      },
+      "uplift": {
+        "status": "PASS",
+        "demand": 0,
+        "capacity": 0,
+        "unit": "kPa",
+        "combination": "",
+        "reason": "Partial contact explicitly allowed; uniaxial qmax used."
+      },
+      "sliding": {
+        "status": "NA",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "Zero horizontal demand in all SLS combinations."
+      },
+      "overturning": {
+        "status": "FAIL",
+        "demand": 1.16,
+        "capacity": 1.5,
+        "unit": "FS",
+        "combination": "PRECOMBINED (attempt)",
+        "reason": "FS = (D/2)/|e| resultant method."
+      },
+      "shearX": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "shearZ": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "punching": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "flexureX": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "flexureZ": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "coverage": {
+        "status": "PASS",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "All non-zero cases covered by explicit combinations."
+      },
+      "trials": []
+    },
+    "ST-02": {
+      "overall": "NOT_VERIFIED",
+      "bMm": 3000,
+      "lMm": 2400,
+      "hMm": 500,
+      "gaps": [],
+      "bearing": {
+        "status": "PASS",
+        "demand": 94.29166666666669,
+        "capacity": 170,
+        "unit": "kPa",
+        "combination": "SLS (attempt, no r / no central weight input)",
+        "reason": "Gross pressure incl. footing + backfill weight."
+      },
+      "uplift": {
+        "status": "PASS",
+        "demand": 46.37500000000001,
+        "capacity": 0,
+        "unit": "kPa",
+        "combination": "",
+        "reason": "Full contact, qmin ≥ 0."
+      },
+      "sliding": {
+        "status": "PASS",
+        "demand": 2.074437292904218,
+        "capacity": 1.5,
+        "unit": "FS",
+        "combination": "SLS (attempt, no r / no central weight input)",
+        "reason": "FS = μ·P/H, μ=0.35 (passive pressure ignored)."
+      },
+      "overturning": {
+        "status": "PASS",
+        "demand": 9.495,
+        "capacity": 1.5,
+        "unit": "FS",
+        "combination": "SLS (attempt, no r / no central weight input)",
+        "reason": "FS = (D/2)/|e| resultant method."
+      },
+      "shearX": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "shearZ": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "punching": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "flexureX": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "flexureZ": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "coverage": {
+        "status": "PASS",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "All non-zero cases covered by explicit combinations."
+      },
+      "trials": []
+    },
+    "ST-02-error-injection": {
+      "overall": "NOT_VERIFIED",
+      "bMm": 3000,
+      "lMm": 2400,
+      "hMm": 500,
+      "gaps": [],
+      "bearing": {
+        "status": "PASS",
+        "demand": 94.29166666666669,
+        "capacity": 170,
+        "unit": "kPa",
+        "combination": "SLS (attempt)",
+        "reason": "Gross pressure incl. footing + backfill weight."
+      },
+      "uplift": {
+        "status": "PASS",
+        "demand": 46.37500000000001,
+        "capacity": 0,
+        "unit": "kPa",
+        "combination": "",
+        "reason": "Full contact, qmin ≥ 0."
+      },
+      "sliding": {
+        "status": "PASS",
+        "demand": 2.074437292904218,
+        "capacity": 1.5,
+        "unit": "FS",
+        "combination": "SLS (attempt)",
+        "reason": "FS = μ·P/H, μ=0.35 (passive pressure ignored)."
+      },
+      "overturning": {
+        "status": "PASS",
+        "demand": 9.495,
+        "capacity": 1.5,
+        "unit": "FS",
+        "combination": "SLS (attempt)",
+        "reason": "FS = (D/2)/|e| resultant method."
+      },
+      "shearX": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "shearZ": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "punching": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "flexureX": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "flexureZ": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "coverage": {
+        "status": "PASS",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "All non-zero cases covered by explicit combinations."
+      },
+      "trials": []
+    },
+    "ST-03": {
+      "overall": "FAIL",
+      "bMm": 3000,
+      "lMm": 2400,
+      "hMm": 500,
+      "gaps": [],
+      "bearing": {
+        "status": "PASS",
+        "demand": 0,
+        "capacity": 170,
+        "unit": "kPa",
+        "combination": "W (attempt, weights auto)",
+        "reason": "Gross pressure incl. footing + backfill weight."
+      },
+      "uplift": {
+        "status": "FAIL",
+        "demand": -22.72222222222223,
+        "capacity": 0,
+        "unit": "kPa",
+        "combination": "",
+        "reason": "Net uplift (P ≤ 0) in an SLS combination."
+      },
+      "sliding": {
+        "status": "NA",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "Zero horizontal demand in all SLS combinations."
+      },
+      "overturning": {
+        "status": "NA",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No eccentricity in SLS combinations."
+      },
+      "shearX": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "shearZ": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "punching": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "flexureX": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "flexureZ": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "coverage": {
+        "status": "PASS",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "All non-zero cases covered by explicit combinations."
+      },
+      "trials": []
+    },
+    "ST-03-N0": {
+      "overall": "FAIL",
+      "bMm": 3000,
+      "lMm": 2400,
+      "hMm": 500,
+      "gaps": [],
+      "bearing": {
+        "status": "PASS",
+        "demand": 0,
+        "capacity": 170,
+        "unit": "kPa",
+        "combination": "W (attempt)",
+        "reason": "Gross pressure incl. footing + backfill weight."
+      },
+      "uplift": {
+        "status": "FAIL",
+        "demand": -13.000000000000002,
+        "capacity": 0,
+        "unit": "kPa",
+        "combination": "",
+        "reason": "Net uplift (P ≤ 0) in an SLS combination."
+      },
+      "sliding": {
+        "status": "NA",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "Zero horizontal demand in all SLS combinations."
+      },
+      "overturning": {
+        "status": "NA",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No eccentricity in SLS combinations."
+      },
+      "shearX": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "shearZ": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "punching": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "flexureX": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "flexureZ": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "coverage": {
+        "status": "PASS",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "All non-zero cases covered by explicit combinations."
+      },
+      "trials": []
+    },
+    "ST-04": {
+      "overall": "NOT_VERIFIED",
+      "bMm": 3000,
+      "lMm": 3000,
+      "hMm": 500,
+      "gaps": [],
+      "bearing": {
+        "status": "PASS",
+        "demand": 49.03703703703704,
+        "capacity": 170,
+        "unit": "kPa",
+        "combination": "PRECOMBINED (attempt)",
+        "reason": "Gross pressure incl. footing + backfill weight."
+      },
+      "uplift": {
+        "status": "PASS",
+        "demand": -10.222222222222221,
+        "capacity": 0,
+        "unit": "kPa",
+        "combination": "",
+        "reason": "Full contact, qmin ≥ 0."
+      },
+      "sliding": {
+        "status": "NA",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "Zero horizontal demand in all SLS combinations."
+      },
+      "overturning": {
+        "status": "PASS",
+        "demand": 3.93,
+        "capacity": 1.5,
+        "unit": "FS",
+        "combination": "PRECOMBINED (attempt)",
+        "reason": "FS = (D/2)/|e| resultant method."
+      },
+      "shearX": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "shearZ": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "punching": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "flexureX": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "flexureZ": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "coverage": {
+        "status": "PASS",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "All non-zero cases covered by explicit combinations."
+      },
+      "trials": []
+    },
+    "ST-05": {
+      "overall": "NOT_VERIFIED",
+      "bMm": 3000,
+      "lMm": 2400,
+      "hMm": 500,
+      "gaps": [],
+      "bearing": {
+        "status": "PASS",
+        "demand": 123.11111111111111,
+        "capacity": 170,
+        "unit": "kPa",
+        "combination": "C+ D+0.5L+W+",
+        "reason": "Gross pressure incl. footing + backfill weight."
+      },
+      "uplift": {
+        "status": "PASS",
+        "demand": 68.94444444444446,
+        "capacity": 0,
+        "unit": "kPa",
+        "combination": "",
+        "reason": "Full contact, qmin ≥ 0."
+      },
+      "sliding": {
+        "status": "NA",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "Zero horizontal demand in all SLS combinations."
+      },
+      "overturning": {
+        "status": "PASS",
+        "demand": 11.273333333333332,
+        "capacity": 1.5,
+        "unit": "FS",
+        "combination": "C- D+0.5L+W-",
+        "reason": "FS = (D/2)/|e| resultant method."
+      },
+      "shearX": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "shearZ": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "punching": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "flexureX": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "flexureZ": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "coverage": {
+        "status": "PASS",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "All non-zero cases covered by explicit combinations."
+      },
+      "trials": []
+    },
+    "EXT-01": {
+      "overall": "NOT_VERIFIED",
+      "bMm": 2700,
+      "lMm": 2400,
+      "hMm": 500,
+      "gaps": [],
+      "bearing": {
+        "status": "PASS",
+        "demand": 164.49279835390945,
+        "capacity": 170,
+        "unit": "kPa",
+        "combination": "PRECOMBINED (attempt)",
+        "reason": "Gross pressure incl. footing + backfill weight."
+      },
+      "uplift": {
+        "status": "PASS",
+        "demand": 112.35288065843622,
+        "capacity": 0,
+        "unit": "kPa",
+        "combination": "",
+        "reason": "Full contact, qmin ≥ 0."
+      },
+      "sliding": {
+        "status": "NA",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "Zero horizontal demand in all SLS combinations."
+      },
+      "overturning": {
+        "status": "PASS",
+        "demand": 15.929005524861882,
+        "capacity": 1.5,
+        "unit": "FS",
+        "combination": "PRECOMBINED (attempt)",
+        "reason": "FS = (D/2)/|e| resultant method."
+      },
+      "shearX": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "shearZ": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "punching": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "flexureX": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "flexureZ": {
+        "status": "NOT_VERIFIED",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "No positive factored axial load."
+      },
+      "coverage": {
+        "status": "PASS",
+        "demand": null,
+        "capacity": null,
+        "unit": "",
+        "combination": "",
+        "reason": "All non-zero cases covered by explicit combinations."
+      },
+      "trials": []
+    }
+  }
+}

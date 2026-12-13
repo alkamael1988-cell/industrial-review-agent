@@ -22,10 +22,18 @@ video helps.
 `archil_run.py` (repo root) is the integration, ready to run:
 - Creates/reuses a disk named `industrial-review-agent`.
 - Uploads the agent (pure stdlib Python) and both examples to the disk
-  via the object API (`disk.put_object`).
+  via the object API (`disk.put_object`). Payload is 6 files, including
+  `industrial_review_agent/project_files.py` — `__main__` imports it at
+  startup, so the agent does not start in a clean environment without it.
 - Runs the checks **on Archil** via `disk.exec(...)` — a fresh microVM
   with the disk mounted at `/mnt/archil` — and writes both reports back
   onto the disk, so reviews persist between calls and can be shared.
+- Exit codes: the agent exits 1 for a FAIL / NOT_VERIFIED verdict with
+  the report still written (regression is currently NOT_VERIFIED), 2 for
+  input errors. The run command accepts exit 0/1 only when a fresh,
+  non-empty report with the Overall verdict was actually generated, so
+  regression's expected exit 1 does not block warehouse-wind, while a
+  real run error (exit >1, or no valid report) still aborts.
 
 ```bash
 pip install archil
@@ -55,4 +63,6 @@ qmax **165.29/170 kPa**; warehouse wind MANUAL **2600×2600×600 mm**,
 bearing **135.70/200 kPa** — and both reports persist on the disk.
 (The first saved key had returned HTTP 401; reconnecting with a fresh
 full key fixed it the same evening.) Full log:
-[ARCHIL_RUN.md](ARCHIL_RUN.md). Record this run for the demo video.
+[ARCHIL_RUN.md](ARCHIL_RUN.md). (Historical 2026-12-11 verdicts;
+current sample verdict is ⚠️ NOT VERIFIED — computed checks PASS,
+Settlement/Groundwater not performed. See [V2.md](V2.md).) Record this run for the demo video.

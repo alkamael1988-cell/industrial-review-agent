@@ -1,0 +1,3 @@
+Geotechnical note (sample)
+Allowable bearing qa = 170 kPa
+Soil unit weight = 18 kN/m3

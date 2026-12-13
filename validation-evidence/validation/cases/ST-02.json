@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "name": "ST-02 r x F transfer + sliding",
+  "mode": "MANUAL",
+  "loads": {
+    "DL": {
+      "fx": 80,
+      "fy": 420,
+      "fz": -30,
+      "mx": 20,
+      "my": 0,
+      "mz": -40
+    }
+  },
+  "combinations": [
+    {
+      "id": "SLS at pedestal top",
+      "level": "SLS",
+      "factors": {
+        "DL": 1
+      }
+    }
+  ],
+  "clConfirmedDeadType": false,
+  "bMm": 3000,
+  "lMm": 2400,
+  "hMm": 500,
+  "pedestalBMm": 500,
+  "pedestalLMm": 500,
+  "pedestalOffsetXMm": 0,
+  "pedestalOffsetZMm": 0,
+  "coverMm": 60,
+  "barDiaXMm": 16,
+  "barDiaZMm": 16,
+  "qaKpa": 170,
+  "pressureBasis": "GROSS",
+  "foundingDepthMm": 500,
+  "gammaSoilKnM3": 18,
+  "gammaConcreteKnM3": 24,
+  "frictionMu": 0.35,
+  "requiredFsSliding": 1.5,
+  "requiredFsOverturning": 1.5,
+  "allowPartialContact": false,
+  "fcMpa": 30,
+  "fyMpa": 420,
+  "lambdaConcrete": 1,
+  "codeBasis": "Validation pack hand-calc comparison (not a code design basis)",
+  "includeSelfWeight": false,
+  "includeBackfill": false,
+  "centralWeightKn": 180,
+  "loadPointMm": {
+    "x": 0,
+    "y": -1200,
+    "z": 0
+  }
+}
