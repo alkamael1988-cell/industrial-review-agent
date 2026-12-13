@@ -1,38 +1,42 @@
 name: tests
-
-on:
-  push:
-    branches: [main]
-  pull_request:
-
+on: [push, pull_request]
 permissions:
   contents: read
-
 jobs:
-  unittest:
-    runs-on: ubuntu-latest
+  test:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python-version }}
-      - name: Run tests
-        run: python -m unittest discover -s tests -v
-
-  validation:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python }}
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Run fixed validation
-        working-directory: validation-evidence
-        run: node test-validation.js
+      - name: Python unit tests (incl. Python/JS parity)
+        run: python -m unittest discover -s tests -v
+      - name: JS validation pack (119 assertions)
+        run: node validation-evidence/test-validation.js
+      - name: JS verdict/MANUAL tests (28/28)
+        run: node validation-evidence/test-verdict-manual.js
+      - name: JS preset-card tests (26/26)
+        run: node validation-evidence/test-presets.js
+      - name: CLI demo on a cp1252 console (Windows encoding regression)
+        env:
+          PYTHONIOENCODING: cp1252
+        run: python -m industrial_review_agent --demo
+      - name: Non-numeric JSON must be NOT_VERIFIED, not a crash
+        shell: python
+        run: |
+          import json, subprocess, sys
+          open("bad.json", "w").write(json.dumps({"bMm": "abc"}))
+          p = subprocess.run([sys.executable, "-m",
+                              "industrial_review_agent", "bad.json"],
+                             capture_output=True, text=True)
+          assert "NOT_VERIFIED" in p.stdout, p.stdout + p.stderr
+          assert "Traceback" not in p.stderr, p.stderr
