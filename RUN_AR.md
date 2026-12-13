@@ -31,7 +31,7 @@ python3 -m industrial_review_agent examples/project-sample/loads.csv \
 ## 2) الاختبارات
 
 ```bash
-python3 -m unittest discover -s tests -v    # 51 اختباراً (يلزم Node للمجموعة الكاملة: فاحص الويب + مطابقة Python/JS)
+python3 -m unittest discover -s tests -v    # 107 اختبارات (يلزم Node للمجموعة الكاملة: فاحص الويب + مطابقة Python/JS)
 python3 -m industrial_review_agent --demo
 ```
 

@@ -17,10 +17,6 @@
   button{background:#d4af37;border:0;padding:.6rem 1.2rem;border-radius:8px;
        font-weight:700;cursor:pointer;margin:.2rem .2rem .2rem 0}
   button.ghost{background:#21262d;color:#e6edf3;border:1px solid #30363d}
-  .try{border:2px solid #d4af37}.try ol{font-size:1.1rem}
-  a.cta{display:inline-block;background:#d4af37;color:#0d1117;font-weight:800;
-        padding:.7rem 1.3rem;border-radius:8px;text-decoration:none;margin:.3rem}
-  a.cta.alt{background:#21262d;color:#e6edf3;border:1px solid #30363d}
 </style>
 </head>
 <body><main>
@@ -32,28 +28,16 @@ with provenance, checks the footing, and returns
 <strong>PASS / FAIL / NOT VERIFIED</strong>. Missing or contradictory
 input never produces PASS.</p>
 
-<div class="card try">
-<h2>جرّبه الآن بدقيقتين 👇</h2>
-<ol>
-<li>انزل للبطاقة التالية واضغط <strong lang="en" dir="ltr">Load full example</strong> ثم <strong lang="en" dir="ltr">Check inputs</strong>.</li>
-<li>جرّب بعدها <strong lang="en" dir="ltr">Conflicting qa 170/120</strong> وشوف كيف يكشف التناقض ولا يعطي PASS.</li>
-<li>إذا عجبك، ادعم م. عمر كامل في Merry Shipmas بنجمة أو ملاحظة صادقة:</li>
-</ol>
-<p>
-<a class="cta" href="https://github.com/alkamael1988-cell/industrial-review-agent">⭐ Star على GitHub</a>
-<a class="cta alt" href="https://github.com/alkamael1988-cell/industrial-review-agent/issues/new">💬 اترك ملاحظتك</a>
-<a class="cta alt" href="https://youtu.be/NGBD7j-_a6I">▶️ فيديو دقيقة واحدة</a>
-</p>
-</div>
-
 <div class="card" lang="en" dir="ltr">
 <h2>Input completeness &amp; contradiction check (values, not just names)</h2>
 <p>Paste spec lines. Partial example:
 <code>qa = 170 kPa</code>, <code>f'c = 30 MPa</code>,
 <code>DL Fy=325</code> — pasting only these correctly returns
 NOT VERIFIED, because cover, founding depth and pedestal are absent.
-Use <strong>Load full example</strong> below to fill every required
-field. This page parses the
+Use <strong>Load full example</strong> below to fill the fields
+required for this quick check (qa, f'c, fy, cover, founding depth,
+pedestal, DL/LL vertical loads). The full CLI check additionally
+needs footing B/L/h, bar diameters and the remaining inputs. This page parses the
 actual numbers: a field name with no value counts as missing, two
 different values for the same field count as a contradiction, and an
 empty <code>LL</code> vertical load is NOT VERIFIED (missing ≠ zero).
@@ -100,7 +84,7 @@ Hackathon &amp; Merry Shipmas, December 2026.</p>
 // uncontradicted, so the CLI design check may proceed.
 function checkInputs(t){
   const problems=[];
-  const num='(-?\\d+(?:\\.\\d+)?)';
+  const num='(-?(?:\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?)(?:[eE][-+]?\\d+)?)';
   const lines=t.split(/\r?\n/);
   // A load line starts with a load-case token. Spec fields are read
   // only from non-load lines, and each label must be a whole token
@@ -120,7 +104,7 @@ function checkInputs(t){
     const bound='(?<![A-Za-z0-9_])'+label+'(?![A-Za-z0-9_])';
     const vals=[...specText.matchAll(
       new RegExp(bound+'\\s*(?:[:=]|is)?\\s*'+num,'gi'))]
-      .map(m=>parseFloat(m[1]));
+      .map(m=>parseFloat(m[1].replace(/,/g,'')));
     if(!vals.length){
       problems.push(new RegExp(bound,'i').test(specText)
         ? name+': name present but no numeric value (blank is not zero)'
@@ -136,7 +120,7 @@ function checkInputs(t){
   const pedBound='(?<![A-Za-z0-9_])(?:pedestal|رقبة)(?![A-Za-z0-9_])';
   const pedDims=[...specText.matchAll(new RegExp(
     pedBound+'\\s*:?\\s*(-?\\d+(?:\\.\\d+)?)\\s*[x×]\\s*(-?\\d+(?:\\.\\d+)?)','gi'))]
-    .map(m=>[parseFloat(m[1]),parseFloat(m[2])]);
+    .map(m=>[parseFloat(m[1].replace(/,/g,'')),parseFloat(m[2])]);
   if(!pedDims.length)
     problems.push(new RegExp(pedBound,'i').test(specText)
       ? 'pedestal: name present but no dimensions (e.g. pedestal 650x650)'
@@ -161,7 +145,7 @@ function checkInputs(t){
       const m=line.match(new RegExp('\\bfy\\b\\s*[:=]?\\s*'+num,'i'))
         ||line.match(new RegExp(
           '^\\s*[-*•]?\\s*'+(ALIAS[c]||c)+'\\s*[:=]\\s*'+num,'i'));
-      if(m) vals.push(parseFloat(m[1]));
+      if(m) vals.push(parseFloat(m[1].replace(/,/g,'')));
     }
     return vals;};
   const loadFy=c=>{const v=loadFyValues(c);return v.length?v[0]:null;};
@@ -190,9 +174,11 @@ function runCheck(){
   const r=checkInputs(document.getElementById('in').value);
   document.getElementById('out').innerHTML = r.problems.length
     ? '<p class="nv">⚠️ NOT VERIFIED — '+r.problems.map(esc).join('<br>⚠️ ')+'</p>'
-    : '<p class="info">ℹ️ All required inputs present with values and no '+
-      'contradictions detected. This is NOT a PASS — run the CLI for the '+
-      'full footing design check.</p>';
+    : '<p class="info">ℹ️ Required fields for this quick check present '+
+      'with values and no contradictions detected. Footing B/L/h, bar '+
+      'diameters and other full-check inputs are not tested here. '+
+      'This is NOT a PASS — run the CLI for the full footing design '+
+      'check.</p>';
 }
 function example(k){
   document.getElementById('in').value=EXAMPLES[k];

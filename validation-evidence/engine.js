@@ -100,30 +100,39 @@ const CORE_KEYS=["mode","loads","clConfirmedDeadType","bMm","lMm","hMm","pedesta
 
 function missingComponents(raw){
  const out=[];
+ if(!raw||typeof raw!=="object"||Array.isArray(raw))return["project (not an object)"];
  for(const c in (raw.loads||{})){
-  const v=raw.loads[c]||{};
+  const v=raw.loads[c];
+  if(!v||typeof v!=="object"||Array.isArray(v)){out.push(c+" (load case is not an object)");continue;}
   for(const k of COMPS)
    if(!(k in v)||v[k]===null||v[k]===undefined||v[k]==="")
     out.push(c+"."+k);
  }
  return out;}
+function isNum(v){return (typeof v==="number"&&isFinite(v))
+ ||(typeof v==="string"&&v.trim()!==""&&isFinite(Number(normalizeDigits(v.trim()).replace(/,/g,"."))));}
 
 const NUMERIC_KEYS=["bMm","lMm","hMm","pedestalBMm","pedestalLMm","pedestalOffsetXMm",
  "pedestalOffsetZMm","coverMm","barDiaXMm","barDiaZMm","qaKpa","foundingDepthMm",
  "gammaSoilKnM3","gammaConcreteKnM3","frictionMu","requiredFsSliding",
  "requiredFsOverturning","fcMpa","fyMpa","lambdaConcrete","centralWeightKn",
  "effectiveDepthMm","autoMinMm","autoMaxMm","autoStepMm"];
-function normalize(raw){const p=Object.assign({},DEFAULTS);const gaps=[];
+function normalize(raw){if(!raw||typeof raw!=="object"||Array.isArray(raw))raw={_invalid:raw};
+ const p=Object.assign({},DEFAULTS);const gaps=[];
+ if("_invalid" in raw)gaps.push("project JSON must be an object");
  for(const k in DEFAULTS)if(k in raw)p[k]=raw[k];
  for(const k of NUMERIC_KEYS)if(typeof p[k]==="string")p[k]=parseNumber(p[k]);
- if(raw.loads){p.loads={};
-  for(const c in raw.loads){const v=raw.loads[c]||{};p.loads[c]={};
+ if(raw.loads&&typeof raw.loads==="object"&&!Array.isArray(raw.loads)){p.loads={};
+  for(const c in raw.loads){const v=raw.loads[c];
+   if(!v||typeof v!=="object"||Array.isArray(v)){p.loads[c]=v;continue;}
+   p.loads[c]={};
    for(const k of COMPS)if(k in v)p.loads[c][k]=typeof v[k]==="string"?parseNumber(v[k]):v[k];}}
- if(raw.loadPointMm){p.loadPointMm={};
+ else if("loads" in raw)p.loads=raw.loads;
+ if(raw.loadPointMm&&typeof raw.loadPointMm==="object"&&!Array.isArray(raw.loadPointMm)){p.loadPointMm={};
   for(const k of["x","y","z"])p.loadPointMm[k]=typeof raw.loadPointMm[k]==="string"
    ?parseNumber(raw.loadPointMm[k]):raw.loadPointMm[k];}
  if(Array.isArray(raw.combinations))p.combinations=raw.combinations.map(c=>{
-  if(!c||!c.factors)return c;const f={};
+  if(!c||typeof c!=="object"||!c.factors||typeof c.factors!=="object")return c;const f={};
   for(const k in c.factors)f[k]=typeof c.factors[k]==="string"?parseNumber(c.factors[k]):c.factors[k];
   return Object.assign({},c,{factors:f});});
  for(const k of CORE_KEYS)if(!(k in raw))
@@ -134,25 +143,64 @@ function normalize(raw){const p=Object.assign({},DEFAULTS);const gaps=[];
   gaps.push("missing load component '"+m+"' (blank is not zero) — combinations using it are not evaluated");
  return [p,gaps];}
 
-function loadVec(p,c){const v=(p.loads||{})[c]||{};const r={};
- for(const k of COMPS)r[k]=Number(v[k]||0);return r;}
+function loadVec(p,c){const v0=(p.loads||{})[c];const v=(v0&&typeof v0==="object")?v0:{};const r={};
+ for(const k of COMPS)r[k]=isNum(v[k])?Number(parseNumber(v[k])):0;return r;}
 const isZero=v=>COMPS.every(k=>Math.abs(v[k])<=EPS);
 function combine(p,combo){const r={fx:0,fy:0,fz:0,mx:0,my:0,mz:0};
- for(const name in combo.factors){if(LOAD_CASES.includes(name)){const v=loadVec(p,name);
-  for(const k in r)r[k]+=v[k]*combo.factors[name];}}return r;}
+ for(const name in (combo.factors||{})){if(LOAD_CASES.includes(name)&&isNum(combo.factors[name])){
+  const v=loadVec(p,name),f=Number(parseNumber(combo.factors[name]));
+  for(const k in r)r[k]+=v[k]*f;}}return r;}
 function comboMissing(p,combo,missing){
  const bad=[];
- for(const name in combo.factors){
-  if(!combo.factors[name])continue;
+ for(const name in (combo.factors||{})){
+  if(!isNum(combo.factors[name])){bad.push("invalid factor for '"+name+"' (not a number)");continue;}
+  if(!Number(parseNumber(combo.factors[name])))continue;
   if(!LOAD_CASES.includes(name)){bad.push("unknown load case '"+name+"'");continue;}
   for(const m of missing)if(m.startsWith(name+"."))bad.push(m);
  }
  return bad;}
 
-function validate(p){const e=[];const pos=(n,v)=>{if(v===null||v===undefined||v===""||!isFinite(Number(v))||Number(v)<=0)e.push(n+" must be a number > 0 (blank is not zero)");};
+function validate(p){const e=[];const pos=(n,v)=>{if(!isNum(v)||Number(parseNumber(v))<=0)e.push(n+" must be a number > 0 (blank is not zero)");};
+ if(p.mode!=="MANUAL"&&p.mode!=="AUTO")e.push("mode must be MANUAL or AUTO");
+ if(p.pressureBasis!=="GROSS"&&p.pressureBasis!=="NET")e.push("pressureBasis must be GROSS or NET");
+ if(p.autoCriterion!=="ALL_CHECKS"&&p.autoCriterion!=="BEARING_ONLY")
+  e.push("autoCriterion must be ALL_CHECKS or BEARING_ONLY, not "+JSON.stringify(p.autoCriterion));
+ for(const k of["settlementVerificationRef","groundwaterVerificationRef"])
+  if(k in p&&typeof p[k]!=="string")e.push(k+" must be a text reference, not "+JSON.stringify(p[k]));
+ for(const k of["clConfirmedDeadType","allowPartialContact","includeSelfWeight","includeBackfill","autoSquareOnly","settlementVerifiedByEngineer","groundwaterVerifiedByEngineer"])
+  if(k in p&&typeof p[k]!=="boolean")e.push(k+" must be true/false, not "+JSON.stringify(p[k]));
+ /* Required numerics: null/blank invalid, never zero (r3 #2). */
+ for(const k of NUMERIC_KEYS){
+  const optional=["effectiveDepthMm","autoMinMm","autoMaxMm"].includes(k);
+  if(optional){if(p[k]!==null&&p[k]!==undefined&&!isNum(p[k]))e.push(k+" is not a valid number");}
+  else if(!isNum(p[k]))e.push(k+" must be a number (blank is not zero)");}
+ for(const k of["gammaSoilKnM3","gammaConcreteKnM3"])
+  if(isNum(p[k])&&Number(p[k])<0)e.push(k+" must be >= 0 (negative density is invalid)");
+ /* Zero density with weight ENABLED deletes a permanent load and can
+    flip FAIL to PASS (follow-up #1): >0 while used; exclude via the
+    include option. Soil density also feeds the NET overburden. */
+ if(p.includeSelfWeight!==false&&isNum(p.gammaConcreteKnM3)&&Number(p.gammaConcreteKnM3)===0)
+  e.push("gammaConcreteKnM3 must be > 0 while includeSelfWeight is enabled (zero density deletes footing weight; set includeSelfWeight=false to exclude it)");
+ if((p.includeBackfill!==false||p.pressureBasis==="NET")&&isNum(p.gammaSoilKnM3)&&Number(p.gammaSoilKnM3)===0)
+  e.push("gammaSoilKnM3 must be > 0 while includeBackfill is enabled or pressureBasis is NET (zero density deletes backfill/overburden; set includeBackfill=false to exclude backfill weight)");
+ for(const k of["requiredFsSliding","requiredFsOverturning"])
+  if(isNum(p[k])&&Number(p[k])<=0)e.push(k+" must be a number > 0");
+ if(p.loads===null||typeof p.loads!=="object"||Array.isArray(p.loads))e.push("loads must be an object of load cases");
+ if(p.combinations!==null&&p.combinations!==undefined&&!Array.isArray(p.combinations))e.push("combinations must be a list of objects");
+ else for(const c of p.combinations||[]){
+  if(!c||typeof c!=="object"||Array.isArray(c)){e.push("each combination must be an object");continue;}
+  if(c.level!=="SLS"&&c.level!=="ULS")e.push("each combination needs level SLS or ULS");
+  if(!c.id)e.push("each combination needs an id");
+  if(!c.factors||typeof c.factors!=="object"||Array.isArray(c.factors)){e.push("each combination needs a factors object");continue;}
+  for(const n in c.factors){if(!LOAD_CASES.includes(n))e.push("unknown load case in combination: "+n);
+   if(!isNum(c.factors[n]))e.push("combination factor "+n+" is not a number: "+JSON.stringify(c.factors[n]));}
+  for(const k of["atBase","precombined","includeWeights"])
+   if(k in c&&typeof c[k]!=="boolean")e.push("combination "+k+" must be true/false, not "+JSON.stringify(c[k]));}
  [["B","bMm"],["L","lMm"],["h","hMm"],["pedestal B","pedestalBMm"],["pedestal L","pedestalLMm"],
-  ["qa","qaKpa"],["f'c","fcMpa"],["fy","fyMpa"]].forEach(([n,k])=>pos(n,p[k]));
- if(p.coverMm===null||p.coverMm===undefined||!isFinite(Number(p.coverMm))||p.coverMm<0)e.push("cover must be >= 0");
+  ["qa","qaKpa"],["f'c","fcMpa"],["fy","fyMpa"],
+  ["bottom bar diameter X (barDiaXMm)","barDiaXMm"],["bottom bar diameter Z (barDiaZMm)","barDiaZMm"]].forEach(([n,k])=>pos(n,p[k]));
+ if(!isNum(p.coverMm)||Number(p.coverMm)<0)e.push("cover must be a number >= 0");
+ if(!isNum(p.lambdaConcrete)||Number(p.lambdaConcrete)<=0)e.push("lambdaConcrete must be a number > 0");
  if(p.pedestalBMm>p.bMm)e.push("pedestal B exceeds footing B");
  if(p.pedestalLMm>p.lMm)e.push("pedestal L exceeds footing L");
  if(Math.abs(p.pedestalOffsetXMm)+p.pedestalBMm/2>p.bMm/2)e.push("pedestal offset X puts pedestal outside footing");
@@ -162,22 +210,24 @@ function validate(p){const e=[];const pos=(n,v)=>{if(v===null||v===undefined||v=
  if(!(dMin>50))e.push("effective depth too small (h/cover/bar diameters)");
  if(p.effectiveDepthMm!=null&&Number(p.effectiveDepthMm)>=Number(p.hMm))
   e.push("effectiveDepthMm must be < hMm");
- if(p.frictionMu<0||!isFinite(Number(p.frictionMu)))e.push("friction coefficient must be a number >= 0");
+ if(!isNum(p.frictionMu)||Number(p.frictionMu)<0)e.push("friction coefficient must be a number >= 0");
  for(const[k,n]of[["autoMinMm","AUTO min size"],["autoMaxMm","AUTO max size"],["autoStepMm","AUTO step"]])
-  if(p[k]!==null&&p[k]!==undefined&&(!isFinite(Number(p[k]))||Number(p[k])<=0))
+  if(p[k]!==null&&p[k]!==undefined&&(!isNum(p[k])||Number(p[k])<=0))
    e.push(n+" must be a number > 0 (blank AUTO max = default "+AUTO_DEFAULT_MAX_MM+" mm)");
  if(p.autoMinMm!=null&&p.autoMaxMm!=null&&Number(p.autoMinMm)>Number(p.autoMaxMm))
   e.push("AUTO min size exceeds AUTO max size");
- if(p.foundingDepthMm<0)e.push("founding depth must be >= 0");
+ if(!isNum(p.foundingDepthMm)||Number(p.foundingDepthMm)<0)e.push("founding depth must be a number >= 0");
  if(p.loadPointMm!=null){
-  for(const k of["x","y","z"])
-   if(p.loadPointMm[k]===null||p.loadPointMm[k]===undefined||p.loadPointMm[k]===""
-      ||!isFinite(Number(p.loadPointMm[k])))
+  if(typeof p.loadPointMm!=="object"||Array.isArray(p.loadPointMm))e.push("loadPointMm must be an object {x,y,z} or null");
+  else for(const k of["x","y","z"])
+   if(!isNum(p.loadPointMm[k]))
     e.push("loadPointMm."+k+" is missing (give all of x,y,z or none)");}
- for(const k in p.loads){if(!LOAD_CASES.includes(k))e.push("unknown load case "+k);
-  const v=p.loads[k]||{};
-  for(const c of COMPS)if(c in v&&v[c]!==null&&v[c]!==""&&!isFinite(Number(v[c])))
-   e.push("non-finite load in "+k+"."+c);}
+ for(const k in (p.loads&&typeof p.loads==="object"?p.loads:{})){
+  if(!LOAD_CASES.includes(k))e.push("unknown load case "+k);
+  const v=p.loads[k];
+  if(!v||typeof v!=="object"||Array.isArray(v)){e.push("load case "+k+" must be an object");continue;}
+  for(const c of COMPS)if(c in v&&v[c]!==null&&v[c]!==""&&!isNum(v[c]))
+   e.push("non-numeric load in "+k+"."+c+": "+JSON.stringify(v[c]));}
  return e;}
 
 const footingWeight=(p,b,l,h)=>b*l*h*p.gammaConcreteKnM3;
@@ -185,18 +235,22 @@ function backfillWeight(p,b,l,h){const depth=Math.max(0,p.foundingDepthMm/1000-h
  const area=Math.max(0,b*l-(p.pedestalBMm/1000)*(p.pedestalLMm/1000));
  return area*depth*p.gammaSoilKnM3;}
 function weightsKn(p,b,l,h,combo){
+ /* Permanent weight takes the combination DEAD factor (0.6D+W => 0.6),
+    review r2 #4; no dead case => factor 1.0 (given-weights case ST-03). */
  if(combo&&combo.includeWeights===false)return 0;
  let w=Number(p.centralWeightKn||0);
  if(p.includeSelfWeight!==false)w+=footingWeight(p,b,l,h);
  if(p.includeBackfill!==false)w+=backfillWeight(p,b,l,h);
- return w;}
+ if(!combo)return w;
+ const f=combo.factors||{},dead=("DL" in f)?f.DL:f.CL;
+ return isNum(dead)?w*Number(parseNumber(dead)):w;}
 
 /* Transfer a combined load vector to the footing base centre.
    Mbase = M + r x F, Y down. Default r = [pedestalOffsetX, -h, pedestalOffsetZ]
    (load at top of footing). combo.atBase / combo.precombined => r = 0.
    includeWeights=false (ULS net pressure, or PRECOMBINED) adds no weight. */
 function toBase(v,p,b,l,h,combo,includeWeights){
- const atBase=!!(combo&&(combo.atBase||combo.precombined));
+ const atBase=!!(combo&&(combo.atBase===true||combo.precombined===true));
  const r=atBase?[0,0,0]
   :(p.loadPointMm?[Number(p.loadPointMm.x)/1000,Number(p.loadPointMm.y)/1000,Number(p.loadPointMm.z)/1000]
                  :[p.pedestalOffsetXMm/1000,-h,p.pedestalOffsetZMm/1000]);
@@ -350,13 +404,16 @@ const chk=(id,title,status,demand,capacity,unit,combination,reason)=>(
    derived from epsilon_t per ACI 318-19 Table 21.2.2 (tied section). */
 function flexureCapacity(o){
  const b=o.widthMm,d=o.dMm,fc=o.fcMpa,fy=o.fyMpa,as=o.asMm2;
- const a=as*fy/(0.85*fc*b);
  const beta1=fc<=28?0.85:Math.max(0.65,0.85-0.05*(fc-28)/7);
- const c=a/beta1, et=0.003*(d-c)/c;
+ /* Strain compatibility (r3 #7): fs<fy below yield; Es=200000 MPa. */
+ const Es=200000,resid=c=>0.85*fc*b*beta1*c-as*Math.min(fy,Es*0.003*(d-c)/c);
+ let lo=1e-9,hi=Math.max(d*10,1);
+ for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(resid(mid)<0)lo=mid;else hi=mid;}
+ const c=(lo+hi)/2,a=beta1*c,et=0.003*(d-c)/c,fs=Math.min(fy,Es*et);
  const phiCode=et>=0.005?0.9:(et<=0.002?0.65:0.65+(et-0.002)*(0.25/0.003));
  const phi=o.phi!=null?o.phi:phiCode;
- const mn=as*fy*(d-a/2)/1e6;
- return{aMm:a,cMm:c,beta1,epsilonT:et,phi,phiCode,mnKnM:mn,phiMnKnM:phi*mn,
+ const mn=as*fs*(d-a/2)/1e6;
+ return{aMm:a,cMm:c,beta1,epsilonT:et,fsMpa:fs,esMpa:Es,phi,phiCode,mnKnM:mn,phiMnKnM:phi*mn,
   utilization:o.muKnM!=null?o.muKnM/(phi*mn):null};}
 
 function designFlexure(p,mu,widthMm,dMm,hMm,cantileverMm,direction,minAsExtraMm2){
@@ -369,8 +426,17 @@ function designFlexure(p,mu,widthMm,dMm,hMm,cantileverMm,direction,minAsExtraMm2
   const area=Math.PI*dia*dia/4;
   let count=Math.max(2,Math.ceil(asReq/area));
   count=Math.max(count,Math.ceil((widthMm-2*p.coverMm)/450)+1);
-  const spacing=count>1?(widthMm-2*p.coverMm-dia)/(count-1):widthMm;
+  /* phi from epsilon_t, not fixed 0.9 (review r2 #6): add bars until
+     phi*Mn >= Mu or spacing forbids it (then try a larger diameter). */
+  let cap=null,spacing=0;
+  for(let i=0;i<500;i++){
+   cap=flexureCapacity({widthMm,dMm,fcMpa:p.fcMpa,fyMpa:p.fyMpa,asMm2:count*area,muKnM:mu});
+   spacing=count>1?(widthMm-2*p.coverMm-dia)/(count-1):widthMm;
+   if(cap.phiMnKnM>=mu||!isFinite(asFlex))break;
+   if(spacing<Math.max(75,1.5*dia))break;
+   count++;}
   if(spacing<Math.max(75,1.5*dia))continue;
+  if(isFinite(asFlex)&&cap.phiMnKnM<mu)continue;
   const cb=Math.min(p.coverMm+dia/2,spacing/2); /* ACI 318-19 25.4.2.3 */
   const psiS=dia<=19?0.8:1.0;
   const ld=Math.max(300,psiS*(p.fyMpa/(1.1*p.lambdaConcrete*Math.sqrt(p.fcMpa)))*dia/Math.min(2.5,cb/dia));
@@ -378,7 +444,8 @@ function designFlexure(p,mu,widthMm,dMm,hMm,cantileverMm,direction,minAsExtraMm2
    asRequiredForShearMm2:asShear,asProvidedMm2:count*area,
    barDiaMm:dia,barCount:count,spacingMm:spacing,developmentLengthMm:ld,cbMm:cb,rhoMin,
    availableLengthMm:cantileverMm-p.coverMm,
-   status:(isFinite(asFlex)&&count*area>=asReq)?PASS:FAIL,
+   phi:cap.phi,epsilonT:cap.epsilonT,phiMnKnM:cap.phiMnKnM,
+   status:(isFinite(asFlex)&&count*area>=asReq&&cap.phiMnKnM>=mu)?PASS:FAIL,
    note:asShear>Math.max(asFlex,asMin)
     ?"Steel increased so rho_w satisfies one-way shear (ACI Table 22.5.5.1(c))."
     :asMin>asFlex?"Minimum steel governs.":"Flexural steel governs."};}
@@ -395,15 +462,20 @@ function evaluate(p,bMm,lMm,hMm,combos,trials,missing,gapsCore){
   const bad=comboMissing(p,c,missing);
   if(bad.length)incomplete.push({combo:c,bad});else complete.push(c);}
  const sls=complete.filter(c=>c.level==="SLS"),uls=complete.filter(c=>c.level==="ULS");
- const covered=new Set();combos.forEach(c=>Object.keys(c.factors).forEach(k=>covered.add(k)));
- const uncovered=AMBIGUOUS.filter(c=>!isZero(loadVec(p,c))&&!covered.has(c));
+ /* Coverage per LEVEL (r3 #1): SLS inclusion does not cover ULS. */
+ const covered={SLS:new Set(),ULS:new Set()};
+ combos.forEach(c=>{if(covered[c.level])Object.keys(c.factors||{}).forEach(k=>{
+  if(isNum(c.factors[k])&&Number(parseNumber(c.factors[k]))!==0)covered[c.level].add(k);});});
+ const uncovered=[];
+ for(const c of LOAD_CASES)if(!isZero(loadVec(p,c)))
+  for(const lvl of["SLS","ULS"])if(!covered[lvl].has(c))uncovered.push(c+" ("+lvl+")");
  const clIssue=!isZero(loadVec(p,"CL"))&&!p.clConfirmedDeadType;
  if(uncovered.length)checks.push(chk("coverage","Load combination coverage",NOT_VERIFIED,null,null,"","",
-  "Non-zero "+uncovered.join(", ")+" not covered by any combination; meaning/concurrency not assumed. Add explicit combinations."));
+  "Non-zero "+uncovered.join(", ")+" not covered at that level by any combination; meaning/concurrency not assumed. Add explicit SLS and ULS combinations."));
  else if(clIssue)checks.push(chk("coverage","Load combination coverage",NOT_VERIFIED,null,null,"","",
   "CL is non-zero but not confirmed as dead-type; default factors treat it as dead-type only under that assumption."));
  else checks.push(chk("coverage","Load combination coverage",PASS,null,null,"","",
-  "All non-zero cases covered by explicit combinations."));
+  "All non-zero cases covered at both SLS and ULS levels."));
  if(incomplete.length||gapsCore.length)
   checks.push(chk("inputCompleteness","Input completeness",NOT_VERIFIED,null,null,"","",
    [incomplete.length?"Combinations not evaluated (missing input, blank ≠ zero): "
@@ -503,6 +575,16 @@ function evaluate(p,bMm,lMm,hMm,combos,trials,missing,gapsCore){
    weightsKn:0,n:base.n,ex:base.ex,ez:base.ez,hKn:base.hKn,pressure:s});
   ulsRows.push({combo:c,base,s});}
  const rcRows=ulsRows.filter(r=>r.base.n>EPS&&r.s.supported&&r.s.plane);
+ const ulsBad=ulsRows.filter(r=>!(r.base.n>EPS&&r.s.supported&&r.s.plane));
+ if(ulsBad.length){
+  const hard=ulsBad.some(r=>r.s.status==="UPLIFT"||r.s.status==="OVERTURNING");
+  checks.push(chk("ulsEnvelope","ULS combination envelope",hard?FAIL:NOT_VERIFIED,null,null,"","",
+   "ULS combination(s) not evaluable for RC design and NOT dropped from the envelope: "
+   +ulsBad.map(r=>r.combo.id+" ["+r.s.status+", N="+r.base.n.toFixed(1)+" kN]").join("; ")
+   +". Anchorage/top steel or a larger footing is required; concrete checks on the remaining combinations alone are not a PASS."));}
+ if(!torsionSeen&&ulsRows.some(r=>Math.abs(r.base.my)>1e-6))
+  checks.push(chk("torsion","Torsion My",NOT_VERIFIED,null,null,"","",
+   "Non-zero My at base in a ULS combination; torsional resistance is not verified by this engine."));
  if(!rcRows.length){
   const why=!uls.length?"No ULS combination evaluated."
    :"No ULS combination with positive factored axial load and a supported pressure solution.";
@@ -575,16 +657,20 @@ function evaluate(p,bMm,lMm,hMm,combos,trials,missing,gapsCore){
   let worstP={v:-1,combo:"",vu:0};
   for(const{combo,base,s}of rcRows){
    const{a,bx,cz}=s.plane;
-   const inside=integrateQ(clipRect(s.polygon,ox-b1/2000,ox+b1/2000,oz-b2/2000,oz+b2/2000),
-    a,bx,cz,1,0,0);
+   const crit=clipRect(s.polygon,ox-b1/2000,ox+b1/2000,oz-b2/2000,oz+b2/2000);
+   const inside=integrateQ(crit,a,bx,cz,1,0,0);
+   /* Inside reaction moment subtracted too (r3 #6). */
+   const mzInside=integrateQ(crit,a,bx,cz,0,1,0);
+   const mxInside=-integrateQ(crit,a,bx,cz,0,0,1);
    const vuP=Math.max(0,base.n-inside);
    const gamVz=1-1/(1+(2/3)*Math.sqrt(b1/b2));
    const Jz=dAvg*Math.pow(b1,3)/6+b2*Math.pow(dAvg,3)/6+dAvg*b2*Math.pow(b1/2,2)*2;
    const gamVx=1-1/(1+(2/3)*Math.sqrt(b2/b1));
    const Jx=dAvg*Math.pow(b2,3)/6+b1*Math.pow(dAvg,3)/6+dAvg*b1*Math.pow(b2/2,2)*2;
+   const mzPed=(base.mz-mzInside)-ox*(base.n-inside),mxPed=(base.mx-mxInside)+oz*(base.n-inside);
    const v=vuP*1000/(bo*dAvg)
-     +gamVz*Math.abs(base.mz)*1e6*(b1/2)/Jz
-     +gamVx*Math.abs(base.mx)*1e6*(b2/2)/Jx;
+     +gamVz*Math.abs(mzPed)*1e6*(b1/2)/Jz
+     +gamVx*Math.abs(mxPed)*1e6*(b2/2)/Jx;
    if(v>worstP.v)worstP={v,combo:combo.id,vu:vuP};}
   checks.push(chk("punching","Punching shear (incl. unbalanced moment)",
    critOutside?NOT_VERIFIED:(worstP.v<=phiVcStress?PASS:FAIL),
@@ -598,7 +684,7 @@ function evaluate(p,bMm,lMm,hMm,combos,trials,missing,gapsCore){
    const{worst,r}=flexDesign[dirX?"X":"Z"];
    reinf.push(r);
    checks.push(chk(dirX?"flexureX":"flexureZ","Flexure "+(dirX?"X":"Z")+" (bottom)",
-    r.status,worst.mu,null,"kN·m",worst.combo,
+    r.status,worst.mu,(r.phiMnKnM!=null?r.phiMnKnM:null),"kN·m",worst.combo,
     "Mu enveloped over ULS combinations at pedestal face, d="+dMm.toFixed(0)
     +" mm. As,req="+r.asRequiredMm2.toFixed(0)+" mm², provided "+r.barCount+"Ø"
     +r.barDiaMm.toFixed(0)+" ("+r.asProvidedMm2.toFixed(0)+" mm²) @ "
@@ -676,9 +762,11 @@ function requiredBearingAreaM2(p,combos,missing,hMm){
   let a;
   if(c.includeWeights===false)a=qaEff>0?ext/qaEff:Infinity;
   else{
-   const denom=qaEff-perArea;
-   const numer=ext+Number(p.centralWeightKn||0)
-    -(p.includeBackfill!==false?pedArea*depth*p.gammaSoilKnM3:0);
+   const f=c.factors||{},dead=("DL" in f)?f.DL:f.CL;
+   const df=isNum(dead)?Number(parseNumber(dead)):1;
+   const denom=qaEff-df*perArea;
+   const numer=ext+df*(Number(p.centralWeightKn||0)
+    -(p.includeBackfill!==false?pedArea*depth*p.gammaSoilKnM3:0));
    a=denom>EPS?numer/denom:(numer>0?Infinity:0);}
   if(a>best.areaM2)best={areaM2:a,combination:c.id,qaEffKpa:qaEff,weightsPerAreaKpa:perArea};}
  return best;}
@@ -715,24 +803,38 @@ function autoSize(p,combos,missing,gapsCore){
   &&Number(p.autoMaxMm)>0&&Number(p.autoMaxMm)!==AUTO_DEFAULT_MAX_MM;
  const maxMm=userSetMax?Number(p.autoMaxMm):AUTO_DEFAULT_MAX_MM;
  let candidates=[];
- const dimsFrom=lo=>{const d=[];for(let v=lo;v<=maxMm+1e-9;v+=step)d.push(v);
-  if(!d.length||d[d.length-1]<maxMm-1e-9)d.push(maxMm);return d;};
+ /* Bounded by index arithmetic BEFORE looping (r3 #5). */
+ const dimsFrom=lo=>{if(!isFinite(lo)||!isFinite(maxMm)||maxMm<lo)return null;
+  const span=(maxMm-lo)/step;
+  if(!isFinite(span)||span>400)return null;
+  const n=Math.floor(span+1e-9)+1,d=[];
+  for(let i=0;i<n;i++)d.push(lo+i*step);
+  if(d[d.length-1]<maxMm-1e-9)d.push(maxMm);return d;};
  if(p.autoSquareOnly){
   const lo=p.autoMinMm!=null?Number(p.autoMinMm):Math.ceil((Math.max(p.pedestalBMm,p.pedestalLMm)+300)/step)*step;
-  for(const s2 of dimsFrom(lo))candidates.push([s2,s2]);
+  const dims=dimsFrom(lo);
+  candidates=dims?dims.map(v=>[v,v]):null;
  }else{
   const minB=p.autoMinMm!=null?Number(p.autoMinMm):Math.ceil((p.pedestalBMm+300)/50)*50;
   const minL=p.autoMinMm!=null?Number(p.autoMinMm):Math.ceil((p.pedestalLMm+300)/50)*50;
   /* Wide ratio range: uniaxial moment legitimately wants an elongated
      footing; a tight ratio band around the entered size forced +54%
      area just to clear the kern (Omar case qa150). Smallest area wins. */
-  for(const bb of dimsFrom(minB))for(const ll of dimsFrom(minL))
+  const dimsB=dimsFrom(minB),dimsL=dimsFrom(minL);
+  if(!dimsB||!dimsL||dimsB.length*dimsL.length>20000)candidates=null;
+  else for(const bb of dimsB)for(const ll of dimsL)
    if(bb/ll>=0.45&&bb/ll<=2.2)candidates.push([bb,ll]);
   /* Sort by area with a mild shape penalty vs the entered ratio, so a
      centric load stays near-square while a uniaxial moment may still
      elongate when that is genuinely the smallest concrete volume. */
   const ratio0=p.bMm/p.lMm,eff=c=>c[0]*c[1]*(1+0.18*Math.abs(Math.log((c[0]/c[1])/ratio0)));
-  candidates.sort((x,y)=>(eff(x)-eff(y))||(x[0]*x[1]-y[0]*y[1]));}
+  if(candidates)candidates.sort((x,y)=>(eff(x)-eff(y))||(x[0]*x[1]-y[0]*y[1]));}
+ if(!candidates){
+  const r=evaluate(p,p.bMm,p.lMm,p.hMm,combos,null,missing,gapsCore);
+  r.checks.unshift(chk("autoSearch","AUTO search bounds",NOT_VERIFIED,null,null,"","",
+   "AUTO candidate count is unbounded for the given autoMinMm/autoMaxMm/autoStepMm; search refused instead of hanging. Increase autoStepMm or narrow the range."));
+  r.overall=r.checks.some(c=>c.status===FAIL)?FAIL:NOT_VERIFIED;
+  r.computedOverall=r.overall;r.preliminary=true;r.trials=trials;return r;}
  const h0=Number(p.hMm),hMax=Math.min(2000,h0+500);
  const req=requiredBearingAreaM2(p,combos,missing,h0);
  let accepted=null,firstRcOnly=null,firstNoFail=null,largest=null,anyBearingPass=false;
@@ -885,7 +987,7 @@ function autoSize(p,combos,missing,gapsCore){
    Settlement/groundwater are not size-fixable and never block or
    trigger the suggestion. Plain design() MANUAL is unchanged. */
 function correctDimensions(raw){
- raw=raw||{};
+ if(!raw||typeof raw!=="object"||Array.isArray(raw))raw={};
  const[p,gaps]=normalize(raw);
  const combos=(p.combinations&&p.combinations.length)?p.combinations:defaultCombinations();
  const missing=missingComponents(raw);
@@ -907,7 +1009,11 @@ function correctDimensions(raw){
      reason:"Blocking check(s) cannot be fixed by enlarging: "+blocking.filter(c=>UNFIXABLE.test(c.id)).map(c=>c.title).join(", ")};
  const cap=Math.max(Number(p.autoMaxMm)>0?Number(p.autoMaxMm):AUTO_DEFAULT_MAX_MM,p.bMm,p.lMm);
  const step=50,cands=[];
- for(let b=p.bMm;b<=cap+1e-9;b+=step)for(let l=p.lMm;l<=cap+1e-9;l+=step)cands.push([b,l]);
+ const nb=Math.floor((cap-p.bMm)/step)+1,nl=Math.floor((cap-p.lMm)/step)+1;
+ if(!(nb>0&&nl>0&&nb<=400&&nl<=400&&nb*nl<=20000))
+  return{applied:false,suggestion:null,from,to:null,result:cur,blocking,
+   reason:"Suggestion search bounds are too large; refused instead of hanging."};
+ for(let i=0;i<nb;i++)for(let j=0;j<nl;j++)cands.push([p.bMm+i*step,p.lMm+j*step]);
  cands.sort((x,y)=>(x[0]*x[1]-y[0]*y[1])||((x[0]-p.bMm)+(x[1]-p.lMm))-((y[0]-p.bMm)+(y[1]-p.lMm)));
  const hMax=Math.min(2000,p.hMm+500);
  for(let h=p.hMm;h<=hMax+1e-9;h+=step){
@@ -925,7 +1031,7 @@ function correctDimensions(raw){
    reason:"No computed-checks PASS size within "+cap+" mm plan / thickness to "+hMax+" mm."};}
 
 function design(raw){
- raw=raw||{};
+ if(!raw||typeof raw!=="object"||Array.isArray(raw))raw={_invalid:raw};
  const[p,gaps]=normalize(raw);
  const combos=(p.combinations&&p.combinations.length)?p.combinations:defaultCombinations();
  const missing=missingComponents(raw);

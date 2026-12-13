@@ -98,7 +98,7 @@ def safe_number(v):
             return None
     try:
         out = float(v)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None
     return out if math.isfinite(out) else None
 
@@ -116,7 +116,9 @@ def missing_components(raw: dict) -> list[str]:
     out = []
     loads = raw.get("loads") if isinstance(raw, dict) else None
     for case, v in (loads or {}).items() if isinstance(loads, dict) else []:
-        v = v or {}
+        if not isinstance(v, dict):
+            out.append(f"{case} (load case is not an object)")
+            continue
         for k in COMPS:
             if k not in v or v[k] is None or v[k] == "":
                 out.append(f"{case}.{k}")
@@ -209,11 +211,40 @@ def validate(p: dict) -> list[str]:
                       ("bottom bar diameter X (barDiaXMm)", "barDiaXMm"),
                       ("bottom bar diameter Z (barDiaZMm)", "barDiaZMm")]:
         pos(name, p.get(key))
+    # Required numerics: null/blank is invalid, never a silent zero
+    # (review r3 #2/#5: null offsets/friction/FS crashed or passed).
     for key in NUMERIC_KEYS:
-        if key in p and p[key] is not None and safe_number(p[key]) is None:
-            msg = f"{key} is not a valid number"
-            if not any(key in x or msg in x for x in e):
+        if key == "centralWeightKn":
+            if key in p and safe_number(p[key]) is None:
+                e.append(f"{key} must be a number (blank is not zero)")
+            continue
+        if safe_number(p.get(key)) is None:
+            msg = f"{key} must be a number (blank is not zero)"
+            if not any(key in x for x in e):
                 e.append(msg)
+    for key in ("gammaSoilKnM3", "gammaConcreteKnM3"):
+        if safe_number(p.get(key)) is not None and float(p[key]) < 0:
+            e.append(f"{key} must be >= 0 (negative density is invalid)")
+    # Zero density with the corresponding weight ENABLED silently
+    # deletes a permanent load and can flip FAIL to PASS (follow-up
+    # review #1): density must be > 0 while it is used; disabling
+    # the weight is the includeSelfWeight/includeBackfill option.
+    # Soil density is also used for the NET overburden adjustment.
+    if p.get("includeSelfWeight") is not False \
+            and safe_number(p.get("gammaConcreteKnM3")) == 0:
+        e.append("gammaConcreteKnM3 must be > 0 while includeSelfWeight "
+                 "is enabled (zero density deletes footing weight; "
+                 "set includeSelfWeight=false to exclude it)")
+    if (p.get("includeBackfill") is not False
+            or p.get("pressureBasis") == "NET") \
+            and safe_number(p.get("gammaSoilKnM3")) == 0:
+        e.append("gammaSoilKnM3 must be > 0 while includeBackfill is "
+                 "enabled or pressureBasis is NET (zero density "
+                 "deletes backfill/overburden; set "
+                 "includeBackfill=false to exclude backfill weight)")
+    for key in ("requiredFsSliding", "requiredFsOverturning"):
+        if safe_number(p.get(key)) is not None and float(p[key]) <= 0:
+            e.append(f"{key} must be a number > 0")
     if e:
         return e  # comparisons below need real numbers; never crash
     if safe_number(p["coverMm"]) is None or float(p["coverMm"]) < 0:
@@ -226,6 +257,11 @@ def validate(p: dict) -> list[str]:
         e.append("pedestal offset X puts pedestal outside footing")
     if abs(p["pedestalOffsetZMm"]) + p["pedestalLMm"] / 2 > p["lMm"] / 2:
         e.append("pedestal offset Z puts pedestal outside footing")
+    for key in ("effectiveDepthMm", "autoMinMm", "autoMaxMm"):
+        if p.get(key) is not None and safe_number(p[key]) is None:
+            e.append(f"{key} is not a valid number")
+    if e:
+        return e
     d_min = (float(p["effectiveDepthMm"]) if p.get("effectiveDepthMm") is not None
              else p["hMm"] - p["coverMm"]
              - max(p["barDiaXMm"], p["barDiaZMm"]) * 1.5)
@@ -239,6 +275,8 @@ def validate(p: dict) -> list[str]:
     if p["foundingDepthMm"] < 0:
         e.append("founding depth must be >= 0")
     if p.get("loadPointMm") is not None:
+        if not isinstance(p["loadPointMm"], dict):
+            e.append("loadPointMm must be an object {x,y,z} or null")
         lp = p["loadPointMm"] if isinstance(p["loadPointMm"], dict) else {}
         for k in ("x", "y", "z"):
             if safe_number(lp.get(k)) is None:
@@ -256,13 +294,71 @@ def validate(p: dict) -> list[str]:
             if c in v and v[c] is not None and v[c] != "" \
                     and safe_number(v[c]) is None:
                 e.append(f"non-numeric load in {k}.{c}: {v[c]!r}")
-    for combo in p.get("combinations") or []:
-        if not isinstance(combo, dict) or not isinstance(combo.get("factors"), dict):
+    for key in ("effectiveDepthMm", "autoMinMm", "autoMaxMm"):
+        if p.get(key) is not None and safe_number(p[key]) is None:
+            e.append(f"{key} is not a valid number")
+    # Type discipline (review r2 #13): nulls, string booleans such as
+    # "false", and non-positive AUTO steps are invalid input, never
+    # silently coerced (bool("false") is True; a negative AUTO step
+    # hangs the search).
+    if p.get("mode") not in ("MANUAL", "AUTO"):
+        e.append("mode must be MANUAL or AUTO")
+    if p.get("pressureBasis") not in ("GROSS", "NET"):
+        e.append("pressureBasis must be GROSS or NET")
+    # Invalid AUTO criterion must not silently mean ALL_CHECKS
+    # (follow-up review #5): "garbage"/{}/null are invalid input.
+    if p.get("autoCriterion") not in ("ALL_CHECKS", "BEARING_ONLY"):
+        e.append("autoCriterion must be ALL_CHECKS or BEARING_ONLY, "
+                 f"not {p.get('autoCriterion')!r}")
+    for key in ("settlementVerificationRef",
+                "groundwaterVerificationRef"):
+        if key in p and not isinstance(p[key], str):
+            e.append(f"{key} must be a text reference, not {p[key]!r}")
+    for key in ("clConfirmedDeadType", "allowPartialContact",
+                "includeSelfWeight", "includeBackfill", "autoSquareOnly",
+                "settlementVerifiedByEngineer",
+                "groundwaterVerifiedByEngineer"):
+        if key in p and not isinstance(p[key], bool):
+            e.append(f"{key} must be true/false, not {p[key]!r}")
+    for key in ("autoStepMm", "autoMinMm", "autoMaxMm"):
+        if p.get(key) is not None and (safe_number(p[key]) is None
+                                       or float(p[key]) <= 0):
+            e.append(f"{key} must be a number > 0")
+    if (safe_number(p.get("autoMinMm")) is not None
+            and safe_number(p.get("autoMaxMm")) is not None
+            and float(p["autoMinMm"]) > float(p["autoMaxMm"])):
+        e.append("autoMinMm exceeds autoMaxMm")
+    if safe_number(p.get("lambdaConcrete")) is None or float(p["lambdaConcrete"]) <= 0:
+        e.append("lambdaConcrete must be a number > 0")
+    for key in ("gammaSoilKnM3", "gammaConcreteKnM3", "centralWeightKn"):
+        if safe_number(p.get(key)) is None:
+            e.append(f"{key} must be a number")
+    if p.get("loads") is None:
+        e.append("loads must be an object of load cases, not null")
+    combos = p.get("combinations")
+    if combos is not None and not isinstance(combos, list):
+        e.append("combinations must be a list of objects")
+        combos = []
+    for combo in combos or []:
+        if not isinstance(combo, dict):
+            e.append("each combination must be an object")
+            continue
+        if combo.get("level") not in ("SLS", "ULS"):
+            e.append("each combination needs level SLS or ULS")
+        if not combo.get("id"):
+            e.append("each combination needs an id")
+        if not isinstance(combo.get("factors"), dict):
             e.append("each combination needs a factors object")
             continue
         for name, f in combo["factors"].items():
+            if name not in LOAD_CASES:
+                e.append(f"unknown load case in combination: {name}")
             if safe_number(f) is None:
                 e.append(f"combination factor {name} is not a number: {f!r}")
+        for key in ("atBase", "precombined", "includeWeights"):
+            if key in combo and not isinstance(combo[key], bool):
+                e.append(f"combination {key} must be true/false, "
+                         f"not {combo[key]!r}")
     return e
 
 
@@ -277,14 +373,24 @@ def backfill_weight(p, b, l, h):
 
 
 def weights_kn(p, b, l, h, combo):
+    """Footing/backfill/central weight, factored by the combination's
+    DEAD-load factor (review r2 #4): in 0.6D+W the permanent weight
+    also takes 0.6, not 1.0 — otherwise uplift is understated. The
+    dead factor is DL's, else CL's; a combination with neither dead
+    case adds no permanent weight."""
     if combo is not None and combo.get("includeWeights") is False:
         return 0.0
-    w = float(p.get("centralWeightKn") or 0.0)
+    w = safe_number(p.get("centralWeightKn")) or 0.0
     if p.get("includeSelfWeight") is not False:
         w += footing_weight(p, b, l, h)
     if p.get("includeBackfill") is not False:
         w += backfill_weight(p, b, l, h)
-    return w
+    if combo is None:
+        return w
+    factors = combo.get("factors") or {}
+    dead = factors.get("DL", factors.get("CL"))
+    factor = safe_number(dead)
+    return w * factor if factor is not None else w
 
 
 @dataclass
@@ -580,15 +686,32 @@ class Result:
 def flexure_capacity(width_mm, d_mm, fc_mpa, fy_mpa, as_mm2, phi=None,
                      mu_kn_m=None):
     """Strip capacity with GIVEN steel; rectangular stress block 0.85 f'c."""
-    a = as_mm2 * fy_mpa / (0.85 * fc_mpa * width_mm)
     beta1 = 0.85 if fc_mpa <= 28 else max(0.65, 0.85 - 0.05 * (fc_mpa - 28) / 7)
-    c = a / beta1
+    # Strain compatibility (review r3 #7): steel stress is NOT fy
+    # until yield strain is reached. Es = 200000 MPa assumed
+    # (ACI 318-19 §20.2.2.2 permits 200 GPa). Solve
+    # 0.85 f'c b beta1 c = As * min(fy, Es*0.003*(d-c)/c) for c.
+    es_mpa = 200000.0
+    def _resid(c):
+        fs = min(fy_mpa, es_mpa * 0.003 * (d_mm - c) / c) if c > 0 else fy_mpa
+        return 0.85 * fc_mpa * width_mm * beta1 * c - as_mm2 * fs
+    lo, hi = 1e-9, max(d_mm * 10.0, 1.0)
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        if _resid(mid) < 0:
+            lo = mid
+        else:
+            hi = mid
+    c = (lo + hi) / 2
+    a = beta1 * c
     et = 0.003 * (d_mm - c) / c
+    fs = min(fy_mpa, es_mpa * et)
     phi_code = 0.9 if et >= 0.005 else (0.65 if et <= 0.002
                                         else 0.65 + (et - 0.002) * (0.25 / 0.003))
     phi_used = phi_code if phi is None else phi
-    mn = as_mm2 * fy_mpa * (d_mm - a / 2) / 1e6
+    mn = as_mm2 * fs * (d_mm - a / 2) / 1e6
     return {"aMm": a, "cMm": c, "beta1": beta1, "epsilonT": et,
+            "fsMpa": fs, "esMpa": es_mpa,
             "phi": phi_used, "phiCode": phi_code, "mnKnM": mn,
             "phiMnKnM": phi_used * mn,
             "utilization": (mu_kn_m / (phi_used * mn)) if mu_kn_m is not None else None}
@@ -617,6 +740,20 @@ def design_flexure(p, mu, width_mm, d_mm, h_mm, cantilever_mm, direction,
     area = math.pi * dia * dia / 4
     count = max(2, math.ceil(as_req / area)) if math.isfinite(as_req) else 2
     count = max(count, math.ceil((width_mm - 2 * p["coverMm"]) / 450.0) + 1)
+    # phi is NOT fixed at 0.9 (review r2 #6): re-evaluate the PROVIDED
+    # steel with epsilon_t-dependent phi and add bars until
+    # phi*Mn >= Mu (or spacing forbids more bars -> FAIL below).
+    cap = None
+    for _ in range(500):
+        cap = flexure_capacity(width_mm, d_mm, p["fcMpa"], p["fyMpa"],
+                               count * area, mu_kn_m=mu)
+        spacing_try = ((width_mm - 2 * p["coverMm"] - dia) / (count - 1)
+                       if count > 1 else width_mm)
+        if cap["phiMnKnM"] >= mu or not math.isfinite(as_flex):
+            break
+        if spacing_try < max(75.0, 1.5 * dia):
+            break
+        count += 1
     spacing = ((width_mm - 2 * p["coverMm"] - dia) / (count - 1)
                if count > 1 else width_mm)
     # ACI 318-19 §25.4.2.3: cb is the SMALLER of cover to bar centre
@@ -633,9 +770,16 @@ def design_flexure(p, mu, width_mm, d_mm, h_mm, cantilever_mm, direction,
              / (1.1 * p["lambdaConcrete"] * math.sqrt(p["fcMpa"]))
              * dia / min(2.5, cb / dia))
     spacing_ok = spacing >= max(75.0, 1.5 * dia)
-    ok = math.isfinite(as_flex) and count * area >= as_req and spacing_ok
+    cap_ok = cap is not None and cap["phiMnKnM"] >= mu
+    ok = (math.isfinite(as_flex) and count * area >= as_req
+          and spacing_ok and cap_ok)
     note = ("Minimum steel governs." if as_min > as_flex
             else "Flexural steel governs.")
+    if not cap_ok and math.isfinite(as_flex):
+        note += (f" Provided steel capacity phi*Mn="
+                 f"{cap['phiMnKnM']:.0f} kN·m (phi={cap['phi']:.2f} from "
+                 f"epsilon_t={cap['epsilonT']:.4f}) is below Mu — "
+                 "increase thickness/plan.")
     if not spacing_ok:
         note += (f" Specified Ø{dia:.0f} bars at {spacing:.0f} mm violate "
                  f"minimum spacing {max(75.0, 1.5 * dia):.0f} mm — increase "
@@ -647,6 +791,9 @@ def design_flexure(p, mu, width_mm, d_mm, h_mm, cantilever_mm, direction,
             "developmentLengthMm": ld, "psiS": psi_s, "cbMm": cb,
             "rhoMin": rho_min,
             "availableLengthMm": cantilever_mm - p["coverMm"],
+            "phi": cap["phi"] if cap else None,
+            "epsilonT": cap["epsilonT"] if cap else None,
+            "phiMnKnM": cap["phiMnKnM"] if cap else None,
             "status": PASS if ok else FAIL, "note": note}
 
 
@@ -664,15 +811,25 @@ def evaluate(p, b_mm, l_mm, h_mm, combos, trials=None, missing=None,
     sls = [c for c in complete if c["level"] == "SLS"]
     uls = [c for c in complete if c["level"] == "ULS"]
 
-    covered = {k for c in combos for k in c["factors"]}
-    uncovered = [c for c in AMBIGUOUS
-                 if not is_zero(load_vec(p, c)) and c not in covered]
+    # Coverage (review r2 #1): EVERY non-zero load case — DL/CL/LL/LR
+    # included, not only the ambiguous ones — must appear with a
+    # NON-ZERO factor in some combination. A zero factor is not
+    # coverage; a dropped LL must never leave a PASS.
+    # Coverage is per LEVEL (review r3 #1): SLS inclusion does not
+    # cover ULS or vice versa.
+    covered = {lvl: {k for c in combos if c.get("level") == lvl
+                     for k, f in c["factors"].items() if safe_number(f)}
+               for lvl in ("SLS", "ULS")}
+    uncovered = [f"{c} ({lvl})" for c in LOAD_CASES
+                 if not is_zero(load_vec(p, c))
+                 for lvl in ("SLS", "ULS") if c not in covered[lvl]]
     cl_issue = not is_zero(load_vec(p, "CL")) and not p["clConfirmedDeadType"]
     if uncovered:
         checks.append(Check("coverage", "Load combination coverage", NOT_VERIFIED,
-                            reason=f"Non-zero {', '.join(uncovered)} not covered by "
-                                   "any combination; meaning/concurrency not "
-                                   "assumed. Add explicit combinations."))
+                            reason=f"Non-zero {', '.join(uncovered)} not covered "
+                                   "at that level by any combination; "
+                                   "meaning/concurrency not assumed. Add "
+                                   "explicit SLS and ULS combinations."))
     elif cl_issue:
         checks.append(Check("coverage", "Load combination coverage", NOT_VERIFIED,
                             reason="CL is non-zero but not confirmed as dead-type; "
@@ -680,7 +837,7 @@ def evaluate(p, b_mm, l_mm, h_mm, combos, trials=None, missing=None,
                                    "under that assumption."))
     else:
         checks.append(Check("coverage", "Load combination coverage", PASS,
-                            reason="All non-zero cases covered by explicit combinations."))
+                            reason="All non-zero cases covered at both SLS and ULS levels."))
     if incomplete or gaps_core:
         parts = []
         if incomplete:
@@ -849,6 +1006,31 @@ def evaluate(p, b_mm, l_mm, h_mm, combos, trials=None, missing=None,
         uls_rows.append((c, base, s))
     rc_rows = [(c, base, s) for c, base, s in uls_rows
                if base.n > EPS and s["supported"] and s["plane"]]
+    # ULS envelope honesty (review r2 #2/#3): a ULS combination that
+    # cannot be evaluated (uplift / overturning / solver failure) is
+    # never silently dropped from the RC envelope, and torsion My is
+    # checked at ULS too, not only SLS.
+    uls_bad = [(c, base, s) for c, base, s in uls_rows
+               if not (base.n > EPS and s["supported"] and s["plane"])]
+    if uls_bad:
+        hard = [x for x in uls_bad
+                if x[2]["status"] in ("UPLIFT", "OVERTURNING")]
+        checks.append(Check(
+            "ulsEnvelope", "ULS combination envelope",
+            FAIL if hard else NOT_VERIFIED,
+            reason="ULS combination(s) not evaluable for RC design and "
+                   "NOT dropped from the envelope: "
+                   + "; ".join(f"{c['id']} [{s['status']}, "
+                               f"N={base.n:.1f} kN]" for c, base, s in uls_bad)
+                   + ". Anchorage/top steel or a larger footing is "
+                     "required; concrete checks on the remaining "
+                     "combinations alone are not a PASS."))
+    if not torsion_seen and any(abs(base.my) > 1e-6
+                                for _c, base, _s in uls_rows):
+        checks.append(Check("torsion", "Torsion My", NOT_VERIFIED,
+                            reason="Non-zero My at base in a ULS "
+                                   "combination; torsional resistance "
+                                   "is not verified by this engine."))
     if not rc_rows:
         why = ("No ULS combination evaluated." if not uls else
                "No ULS combination with positive factored axial load and a "
@@ -982,17 +1164,26 @@ def evaluate(p, b_mm, l_mm, h_mm, combos, trials=None, missing=None,
         worst_v, worst_combo, worst_vu_p = -1.0, "", 0.0
         for c, base, s in rc_rows:
             a, bx, cz = s["plane"]["a"], s["plane"]["bx"], s["plane"]["cz"]
-            inside = _integrate_q(
-                clip_rect(s["polygon"], ox - b1 / 2000, ox + b1 / 2000,
-                          oz - b2 / 2000, oz + b2 / 2000), a, bx, cz, 1, 0, 0)
+            crit = clip_rect(s["polygon"], ox - b1 / 2000, ox + b1 / 2000,
+                             oz - b2 / 2000, oz + b2 / 2000)
+            inside = _integrate_q(crit, a, bx, cz, 1, 0, 0)
+            # Soil reaction inside the perimeter carries a MOMENT too
+            # (review r3 #6): subtract force AND moment equilibrium.
+            mz_inside = _integrate_q(crit, a, bx, cz, 0, 1, 0)
+            mx_inside = -_integrate_q(crit, a, bx, cz, 0, 0, 1)
             vu_p = max(0.0, base.n - inside)
             gam_vz = 1 - 1.0 / (1.0 + (2.0 / 3.0) * math.sqrt(b1 / b2))
             jz = d_avg * b1**3 / 6 + b2 * d_avg**3 / 6 + d_avg * b2 * (b1 / 2) ** 2 * 2
             gam_vx = 1 - 1.0 / (1.0 + (2.0 / 3.0) * math.sqrt(b2 / b1))
             jx = d_avg * b2**3 / 6 + b1 * d_avg**3 / 6 + d_avg * b1 * (b2 / 2) ** 2 * 2
+            # Unbalanced moment about the PEDESTAL centre, not the
+            # footing centre (review r2 #5): Mz,ped = Mz - ox*N,
+            # Mx,ped = Mx + oz*N.
+            mz_ped = (base.mz - mz_inside) - ox * (base.n - inside)
+            mx_ped = (base.mx - mx_inside) + oz * (base.n - inside)
             v = (vu_p * 1000 / (bo * d_avg)
-                 + gam_vz * abs(base.mz) * 1e6 * (b1 / 2) / jz
-                 + gam_vx * abs(base.mx) * 1e6 * (b2 / 2) / jx)
+                 + gam_vz * abs(mz_ped) * 1e6 * (b1 / 2) / jz
+                 + gam_vx * abs(mx_ped) * 1e6 * (b2 / 2) / jx)
             if v > worst_v:
                 worst_v, worst_combo, worst_vu_p = v, c["id"], vu_p
         checks.append(Check("punching", "Punching shear (incl. unbalanced moment)",
@@ -1015,7 +1206,8 @@ def evaluate(p, b_mm, l_mm, h_mm, combos, trials=None, missing=None,
             r = flex[dir_x]
             checks.append(Check("flexureX" if dir_x else "flexureZ",
                                 f"Flexure {'X' if dir_x else 'Z'} (bottom)",
-                                r["status"], r["muKnM"], None, "kN·m",
+                                r["status"], r["muKnM"],
+                                r.get("phiMnKnM"), "kN·m",
                                 r["combination"],
                                 f"Mu enveloped over ULS combinations at pedestal "
                                 f"face, d={d_mm:.0f} mm from final "
@@ -1123,41 +1315,106 @@ def evaluate(p, b_mm, l_mm, h_mm, combos, trials=None, missing=None,
                   not_performed=not_performed)
 
 
+def _quick_bearing(p, b_mm, l_mm, h_mm, combos, missing):
+    """SLS bearing screen for AUTO (mirrors JS quickBearing): exact
+    same qmax/status as evaluate's bearing check, without the RC
+    envelope — impossible AUTO searches must not hang (review r2)."""
+    b, l, h = b_mm / 1000, l_mm / 1000, h_mm / 1000
+    adj = (p["gammaSoilKnM3"] * p["foundingDepthMm"] / 1000.0
+           if p["pressureBasis"] == "NET" else 0.0)
+    worst, worst_combo, blocked, any_sls = -math.inf, "", None, False
+    for c in combos:
+        if c["level"] != "SLS" or combo_missing(c, missing or []):
+            continue
+        any_sls = True
+        base = to_base(combine(p, c), p, b, l, h, c, True)
+        pr = solve_pressure(base.n, base.mx, base.mz, b, l)
+        if pr["qmax"] is not None and pr["supported"]:
+            if pr["qmax"] - adj > worst:
+                worst, worst_combo = pr["qmax"] - adj, c["id"]
+        elif blocked is None:
+            blocked = f"{c['id']}: {pr['reason']}"
+    if blocked:
+        return NOT_VERIFIED, (None if worst == -math.inf else worst), blocked
+    if not any_sls:
+        return NOT_VERIFIED, None, "No SLS combination evaluated."
+    return (PASS if worst <= p["qaKpa"] else FAIL), worst, worst_combo
+
+
 def auto_size(p, combos, missing=None, gaps_core=None) -> Result:
     trials: list[dict] = []
-    step = float(p["autoStepMm"]) if p.get("autoStepMm") else 100.0
+    step = float(p["autoStepMm"]) if safe_number(p.get("autoStepMm")) \
+        and float(p["autoStepMm"]) > 0 else 100.0
     bearing_only = p.get("autoCriterion") == "BEARING_ONLY"
+    # Bounded candidate generation (review r3 #5): count by index
+    # arithmetic BEFORE looping — a step that cannot advance in
+    # floating point (1e-300) or a huge range must terminate with
+    # NOT_VERIFIED, never hang / exhaust memory.
+    def _dims(lo, hi):
+        if not (math.isfinite(lo) and math.isfinite(hi)) or hi < lo:
+            return None
+        span_steps = (hi - lo) / step
+        if not math.isfinite(span_steps) or span_steps > 400:
+            return None
+        n = int(math.floor(span_steps + 1e-9)) + 1
+        return [lo + i * step for i in range(n)]
     candidates = []
     if p.get("autoSquareOnly"):
         lo = (float(p["autoMinMm"]) if p.get("autoMinMm") is not None else
               math.ceil((max(p["pedestalBMm"], p["pedestalLMm"]) + 300) / step) * step)
-        hi = float(p["autoMaxMm"]) if p.get("autoMaxMm") is not None else 8000.0
-        s = lo
-        while s <= hi + 1e-9:
-            candidates.append((s, s))
-            s += step
+        hi = float(p["autoMaxMm"]) if p.get("autoMaxMm") is not None else 4000.0
+        dims = _dims(lo, hi)
+        candidates = [(v, v) for v in dims] if dims is not None else None
     else:
         min_b = (float(p["autoMinMm"]) if p.get("autoMinMm") is not None else
                  math.ceil((p["pedestalBMm"] + 300) / 50.0) * 50)
         min_l = (float(p["autoMinMm"]) if p.get("autoMinMm") is not None else
                  math.ceil((p["pedestalLMm"] + 300) / 50.0) * 50)
-        max_s = float(p["autoMaxMm"]) if p.get("autoMaxMm") is not None else 8000.0
+        max_s = float(p["autoMaxMm"]) if p.get("autoMaxMm") is not None else 4000.0
         ratio = p["bMm"] / p["lMm"]
-        bb = min_b
-        while bb <= max_s:
-            ll = min_l
-            while ll <= max_s:
-                if ratio * 0.8 <= bb / ll <= ratio * 1.25:
-                    candidates.append((bb, ll))
-                ll += step
-            bb += step
-        candidates.sort(key=lambda t: (t[0] * t[1], abs(t[0] - t[1])))
+        dims_b, dims_l = _dims(min_b, max_s), _dims(min_l, max_s)
+        if dims_b is None or dims_l is None or len(dims_b) * len(dims_l) > 20000:
+            candidates = None
+        else:
+            candidates = [(bb, ll) for bb in dims_b for ll in dims_l
+                          if ratio * 0.8 <= bb / ll <= ratio * 1.25]
+            candidates.sort(key=lambda t: (t[0] * t[1], abs(t[0] - t[1])))
+    if candidates is None:
+        r = evaluate(p, p["bMm"], p["lMm"], p["hMm"], combos, None,
+                     missing, gaps_core)
+        r.checks.insert(0, Check(
+            "autoSearch", "AUTO search bounds", NOT_VERIFIED,
+            reason="AUTO candidate count is unbounded for the given "
+                   "autoMinMm/autoMaxMm/autoStepMm (step too small for "
+                   "the range, or range too large); search refused "
+                   "instead of hanging. Increase autoStepMm or narrow "
+                   "the range."))
+        r.overall = FAIL if any(c.status == FAIL for c in r.checks) else NOT_VERIFIED
+        r.computed_overall = r.overall
+        r.preliminary = True
+        return r
     h = float(p["hMm"])
+    h_max = min(2000.0, h + 500.0)
     best: Result | None = None
     last_tried: Result | None = None
-    while h <= 2000:
+    while h <= h_max:
         accepted_found = False
+        thickness_could_help = False
         for cb, cl in candidates:
+            qb_status, qb_qmax, qb_why = _quick_bearing(
+                p, float(cb), float(cl), h, combos, missing)
+            if qb_status != PASS:
+                if len(trials) < 200:
+                    trials.append({
+                        "bMm": cb, "lMm": cl, "hMm": h,
+                        "qMaxKpa": qb_qmax,
+                        "footingWeightKn": footing_weight(
+                            p, cb / 1000, cl / 1000, h / 1000),
+                        "backfillWeightKn": backfill_weight(
+                            p, cb / 1000, cl / 1000, h / 1000),
+                        "governing": "Soil bearing", "accepted": False,
+                        "rejectionReason": f"bearing {qb_status}: {qb_why}"})
+                continue
             r = evaluate(p, float(cb), float(cl), h, combos, None,
                          missing, gaps_core)
             last_tried = r
@@ -1185,6 +1442,10 @@ def auto_size(p, combos, missing=None, gaps_core=None) -> Result:
                                  else (bearing.title if bearing else ""),
                     "accepted": accepted,
                     "rejectionReason": "" if accepted else reject})
+            if hard_fail and all(c.id.startswith(
+                    ("shear", "punching", "flexure", "anchorage"))
+                    for c in hard_fail):
+                thickness_could_help = True
             if accepted:
                 best, accepted_found = r, True
                 break
@@ -1198,10 +1459,17 @@ def auto_size(p, combos, missing=None, gaps_core=None) -> Result:
             break
         if best is not None and not any(c.status == FAIL for c in best.checks):
             break
-        h += 50
-        if best is not None and h > p["hMm"] + 1000:
+        # Thicker only helps RC checks; coverage/torsion/ULS-envelope/
+        # uplift/bearing failures were already scanned over every plan
+        # size at this thickness — do not rescan them 30 times.
+        if not thickness_could_help:
             break
+        h += 50
         best = None
+    if best is None and last_tried is None and candidates:
+        cb, cl = max(candidates, key=lambda t: t[0] * t[1])
+        last_tried = evaluate(p, float(cb), float(cl), float(p["hMm"]),
+                              combos, None, missing, gaps_core)
     r = best or last_tried or evaluate(p, p["bMm"], p["lMm"], p["hMm"], combos,
                                        None, missing, gaps_core)
     r.trials = trials
@@ -1225,7 +1493,7 @@ def design(raw: dict) -> tuple[Result, list[str]]:
     p, gaps = normalize(raw)
     if "_invalid" in raw:
         gaps = gaps + ["project JSON must be an object"]
-    combos = p["combinations"] or default_combinations()
+    combos = p["combinations"] if isinstance(p.get("combinations"), list) and p["combinations"] else (default_combinations() if not p.get("combinations") else [])
     missing = missing_components(raw)
     gaps_core = [k for k in CORE_KEYS if k not in raw]
     errors = validate(p)

@@ -38,10 +38,11 @@ the included runner was re-run on 2026-12-12 and gives 119 assertions,
 > shown separately. In **MANUAL** mode the entered dimensions are fixed —
 > Calculate never rewrites them; any corrected size is a separate,
 > unapplied suggestion (auto-correction stays in AUTO only). Verified:
-> verdict/MANUAL tests 28/28, validation 119/119, Python agent tests 41/41,
+> verdict/MANUAL tests 28/28, validation 119/119, Python agent tests 107/107,
 > preset-card numbers verified against the engine 26/26 (mobile 2.3.1).
-> Both apps ship in this package under `footing-apps/` with matching
-> verification evidence in `validation-evidence/`.
+> Both apps ship in this package in `validation-evidence/`
+> (`footing-design-pro-desktop.html`, `footing-design-pro-mobile.html`)
+> together with their verification evidence.
 >
 > Footing Design Pro (the engine's home) was rebuilt with a dark
 > full-screen Arabic/English UI for desktop and mobile — project/code →
@@ -73,7 +74,7 @@ python3 -m industrial_review_agent examples/regression.json --json
 python3 -m industrial_review_agent examples/regression.json -o reports/out.md
 python3 -m industrial_review_agent examples/project-sample/loads.csv \
     examples/project-sample/spec.txt examples/project-sample/geotech.pdf
-python3 -m unittest discover -s tests -v            # 51 tests (Node required, see above)
+python3 -m unittest discover -s tests -v            # 107 tests (Node required, see above)
 ```
 
 Exit code is `0` only when the overall result is `PASS`. Settlement and
@@ -182,8 +183,11 @@ NOT_VERIFIED instead of crashing; Python/JS parity test over all
 (ACI 318-19 §25.4.2.3); minimum steel
 `rho_min = max(0.0014, 0.0018*420/fy)` (§24.4.3.2); overturning FS
 along the biaxial resultant eccentricity direction; web quick-check
-wording states its limited field scope. CI
-(`.github/workflows/tests.yml`) runs Ubuntu + Windows. MIT licensed
+wording states its limited field scope. The included CI workflow
+(`.github/workflows/tests.yml`, added via the GitHub UI or a PAT with
+workflow scope) runs Ubuntu + Windows on Python 3.10-3.13, including
+the JS validation/verdict/preset packs and a cp1252 console check.
+MIT licensed
 (see `LICENSE`).
 
 ## Limits

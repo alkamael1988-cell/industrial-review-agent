@@ -137,3 +137,30 @@ class WebWordingTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TestReviewRound2(unittest.TestCase):
+    def _run(self, mod):
+        import copy, json
+        from industrial_review_agent.engine_port import design
+        from industrial_review_agent.__main__ import render
+        base = json.load(open("examples/regression.json", encoding="utf-8"))
+        base.update(mod)
+        r, g = design(base)
+        render("x", r, g)  # must not crash
+        return r
+    def test_combinations_string(self):
+        self.assertEqual(self._run({"combinations": "abc"}).overall, "NOT_VERIFIED")
+    def test_combination_missing_level(self):
+        self.assertEqual(self._run({"combinations": [{"factors": {"DL": 1}}]}).overall, "NOT_VERIFIED")
+    def test_effective_depth_abc(self):
+        self.assertEqual(self._run({"effectiveDepthMm": "abc"}).overall, "NOT_VERIFIED")
+    def test_auto_bounds_abc(self):
+        self.assertEqual(self._run({"autoMaxMm": "abc", "mode": "AUTO"}).overall, "NOT_VERIFIED")
+    def test_docs_page_matches_web(self):
+        web = open("web/index.html", encoding="utf-8").read()
+        docs = open("docs/index.html", encoding="utf-8").read()
+        self.assertEqual(web, docs)
+        self.assertNotIn("All required inputs present", docs)
+    def test_regression_report_current(self):
+        rep = open("reports/regression-report.md", encoding="utf-8").read()
+        self.assertIn("13Ø16", rep); self.assertIn("345.62", rep)

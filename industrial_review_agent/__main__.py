@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -27,9 +28,24 @@ from .project_files import review as review_files
 
 
 def fmt(v, unit=""):
-    if v is None:
+    if v is None or (isinstance(v, float) and not math.isfinite(v)):
         return "—"
     return f"{v:,.2f}{(' ' + unit) if unit else ''}"
+
+
+def _json_safe(obj):
+    """Strict JSON: NaN/Infinity become null (review r2 #13)."""
+    if isinstance(obj, float):
+        return obj if math.isfinite(obj) else None
+    if isinstance(obj, dict):
+        return {k: _json_safe(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_json_safe(v) for v in obj]
+    return obj
+
+
+def _dim(v):
+    return f"{v:.0f}" if isinstance(v, (int, float)) and math.isfinite(v) else "—"
 
 
 def fmt_capacity(c):
@@ -134,7 +150,7 @@ def verdict_line(result, gaps, overall=None) -> str:
               if n else "")
     line = (f"{ICONS.get(overall, '')} **Overall: {overall}{suffix}**"
             f" · computed: {computed}"
-            f" · {result.b_mm:.0f}×{result.l_mm:.0f}×{result.h_mm:.0f} mm")
+            f" · {_dim(result.b_mm)}×{_dim(result.l_mm)}×{_dim(result.h_mm)} mm")
     if gaps:
         line += f" · ⚠️ {len(gaps)} input gaps"
     return line
@@ -201,9 +217,12 @@ def render(name: str, result, gaps: list[str], overall=None) -> str:
                 f"qmax={fmt(t['qMaxKpa'], 'kPa')}, "
                 f"{'ACCEPTED' if t['accepted'] else 'rejected: ' + t['rejectionReason']}")
     lines += ["", "## Combinations used"]
-    lines += [f"- {c['id']} ({c['level']}): " +
-              ", ".join(f"{k}×{v:g}" for k, v in c["factors"].items())
-              for c in r["combinationsUsed"]]
+    for c in r["combinationsUsed"]:
+        if not isinstance(c, dict):
+            lines.append(f"- invalid combination: {c!r}"); continue
+        fac = c.get("factors") if isinstance(c.get("factors"), dict) else {}
+        lines.append(f"- {c.get('id','?')} ({c.get('level','?')}): " +
+                     ", ".join(f"{k}×{v}" for k, v in fac.items()))
     lines += ["", "## Notes / limits"]
     lines += [f"- {n}" for n in r["notes"]]
     lines += ["",
@@ -317,7 +336,8 @@ def main(argv=None) -> int:
                            extracted=[vars(e) for e in data.extracted],
                            conflicts=data.conflicts, gaps=data.gaps,
                            warnings=data.warnings)
-            print(json.dumps(payload, indent=2, ensure_ascii=False))
+            print(json.dumps(_json_safe(payload), indent=2,
+                           ensure_ascii=False, allow_nan=False))
         elif args.summary:
             print(verdict_line(result, [], overall=overall)
                   .replace("**", "")
@@ -342,11 +362,14 @@ def main(argv=None) -> int:
     if args.json:
         payload = result.as_dict()
         payload["inputGaps"] = gaps
-        print(json.dumps(payload, indent=2, ensure_ascii=False))
+        print(json.dumps(_json_safe(payload), indent=2,
+                           ensure_ascii=False, allow_nan=False))
     elif args.summary:
         print(verdict_line(result, gaps).replace("**", ""))
     else:
-        report = render(raw.get("name", "Untitled footing"), result, gaps)
+        name = raw.get("name", "Untitled footing") \
+            if isinstance(raw, dict) else "Invalid project (not an object)"
+        report = render(str(name), result, gaps)
         print(report)
         if args.output:
             Path(args.output).write_text(report, encoding="utf-8")
