@@ -34,4 +34,5 @@ jobs:
         with:
           node-version: "20"
       - name: Run fixed validation
-        run: node validation-evidence/run_fixed_validation.js
+        working-directory: validation-evidence
+        run: node test-validation.js
