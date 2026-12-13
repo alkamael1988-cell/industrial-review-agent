@@ -55,8 +55,7 @@ jobs:
           grep -qx "OK" /tmp/test-output.txt
           echo "== CLI help smoke check =="
           python3 -m industrial_review_agent --help | head -n 60
-          find . -path ./.git -prune -o -type d -name __pycache__ -print0 | xargs -0 -r rm -rf
-          find . -path ./.git -prune -o -name '*.pyc' -delete
+          python3 -c "import pathlib,shutil; [shutil.rmtree(p) for p in pathlib.Path('.').rglob('__pycache__') if '.git' not in p.parts]"
           rm -f "$ZIP" "$WF"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
