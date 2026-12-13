@@ -49,6 +49,11 @@ jobs:
           find "$SRC" -type d -name __pycache__ -prune -exec rm -rf {} +
           find "$SRC" -name '*.pyc' -delete
           cp -a "$SRC"/. ./
+          echo "== BEGIN tests.yml (owner adds manually; bot token cannot push workflow files) =="
+          cat .github/workflows/tests.yml
+          echo "== END tests.yml =="
+          cp .github/workflows/tests.yml /tmp/tests-yml.txt
+          rm -f .github/workflows/tests.yml
           echo "== Running tests: python3 -m unittest discover -s tests -v =="
           python3 -m unittest discover -s tests -v 2>&1 | tee /tmp/test-output.txt
           grep -q "Ran 51 tests" /tmp/test-output.txt
@@ -70,6 +75,10 @@ jobs:
             echo '```'
             echo '```'
             git diff --cached --name-status
+            echo '```'
+            echo "### tests.yml content (add manually)"
+            echo '```yaml'
+            cat /tmp/tests-yml.txt
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           git commit -m "Update fixed review version: 51/51 tests (issue #4)"
