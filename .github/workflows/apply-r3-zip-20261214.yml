@@ -60,8 +60,6 @@ jobs:
           done
           echo "== Workflow diff vs HEAD =="
           git diff -- .github/workflows/ || true
-          git checkout HEAD -- .github/workflows/tests.yml
-          python3 -c "import pathlib; [p.unlink() for p in pathlib.Path('.github/workflows').glob('*.y*ml') if p.name not in ('tests.yml','apply-r3-zip-20261214.yml')]"
           echo "== Deleting old files =="
           rm -fv REVIEW_AR.md
           find . -name '*-FIXES-2026-12-12.md' -not -path './.git/*' -print -delete
@@ -71,8 +69,11 @@ jobs:
           grep -qx "OK" /tmp/test-output.txt
           echo "== CLI help smoke check =="
           python3 -m industrial_review_agent --help | head -n 60
+          echo "== Restoring HEAD workflow files for bot push =="
+          git checkout HEAD -- .github/workflows/tests.yml
+          python3 -c "import pathlib; [p.unlink() for p in pathlib.Path('.github/workflows').glob('*.y*ml') if p.name not in ('tests.yml','apply-r3-zip-20261214.yml')]"
           python3 -c "import pathlib,shutil; [shutil.rmtree(p) for p in pathlib.Path('.').rglob('__pycache__') if '.git' not in p.parts]"
-          rm -f "$ZIP" "$WF"
+          rm -f "$ZIP" "$WF" bad.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A -f -- .
