@@ -1,3 +1,5 @@
+Live demo: https://alkamael1988-cell.github.io/industrial-review-agent/
+
 # Industrial Review Agent — وكيل مراجعة المشاريع الصناعية
 
 An agent that reviews industrial-project foundation data the way a
