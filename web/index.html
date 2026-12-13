@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Industrial Review Agent — وكيل مراجعة المشاريع الصناعية</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#0d1117;color:#e6edf3;
+       margin:0;padding:2rem;line-height:1.6}
+  main{max-width:860px;margin:auto}
+  h1{color:#d4af37} .card{background:#161b22;border:1px solid #30363d;
+       border-radius:12px;padding:1.2rem;margin:1rem 0}
+  code{background:#21262d;padding:.15rem .4rem;border-radius:6px}
+  .pass{color:#3fb950}.fail{color:#f85149}.nv{color:#d29922}.info{color:#79b8ff}
+  textarea{width:100%;min-height:140px;background:#0d1117;color:#e6edf3;
+       border:1px solid #30363d;border-radius:8px;padding:.6rem}
+  button{background:#d4af37;border:0;padding:.6rem 1.2rem;border-radius:8px;
+       font-weight:700;cursor:pointer;margin:.2rem .2rem .2rem 0}
+  button.ghost{background:#21262d;color:#e6edf3;border:1px solid #30363d}
+</style>
+</head>
+<body><main>
+<h1 lang="en" dir="ltr">🏗️ Industrial Review Agent</h1>
+<p lang="en" dir="ltr"><strong lang="ar" dir="rtl">وكيل مراجعة المشاريع الصناعية</strong> — reviews industrial
+project files the way a consulting engineer would: it reads real project
+files (PDF / TXT / CSV / JSON), lists missing inputs and contradictions
+with provenance, checks the footing, and returns
+<strong>PASS / FAIL / NOT VERIFIED</strong>. Missing or contradictory
+input never produces PASS.</p>
+
+<div class="card" lang="en" dir="ltr">
+<h2>Input completeness &amp; contradiction check (values, not just names)</h2>
+<p>Paste spec lines. Partial example:
+<code>qa = 170 kPa</code>, <code>f'c = 30 MPa</code>,
+<code>DL Fy=325</code> — pasting only these correctly returns
+NOT VERIFIED, because cover, founding depth and pedestal are absent.
+Use <strong>Load full example</strong> below to fill every required
+field. This page parses the
+actual numbers: a field name with no value counts as missing, two
+different values for the same field count as a contradiction, and an
+empty <code>LL</code> vertical load is NOT VERIFIED (missing ≠ zero).
+Each value must sit with its own field label: a label buried inside
+another word (<code>discover 75 mm</code>) is not cover, and a spec
+token on a load line (<code>LL qa=500</code>) is not bearing capacity.
+It is <strong>not</strong> a design check and never issues PASS — the
+full engine runs locally:
+<code>python3 -m industrial_review_agent loads.csv spec.txt geotech.pdf</code></p>
+<textarea id="in" lang="en" dir="ltr" placeholder="qa = 170 kPa&#10;DL Fy=325.133"></textarea>
+<p><button onclick="runCheck()">Check inputs</button></p>
+<p>Run the examples through this same checker:
+<button class="ghost" onclick="example('complete')">Load full example</button>
+<button class="ghost" onclick="example('names')">Names only, no numbers</button>
+<button class="ghost" onclick="example('conflict')">Conflicting qa 170/120</button>
+<button class="ghost" onclick="example('emptyLL')">Empty LL load</button></p>
+<div id="out" dir="auto" aria-live="polite"></div>
+</div>
+
+<div class="card" lang="en" dir="ltr">
+<h2>CLI-verified examples (2026-12-12)</h2>
+<p>These outcomes come from the Python engine, not from this page —
+reproduce them with the commands in <code>docs/V2.md</code>:</p>
+<ul>
+<li><span class="nv">⚠️ NOT VERIFIED</span> — computed checks PASS, Settlement/Groundwater not performed
+— Project files (loads.csv + spec.txt + geotech.pdf):
+2250×2650×500 mm · computed: 10 PASS / 3 NA · 0 conflicts · 0 gaps.
+No settlement/groundwater data was supplied, so the computed PASS is
+not a complete verification</li>
+<li><span class="fail">❌ FAIL</span> — Undersized MANUAL footing
+(never silently resized)</li>
+<li><span class="nv">⚠️ NOT VERIFIED</span> — Missing LL vertical
+load (missing ≠ zero)</li>
+<li><span class="nv">⚠️ NOT VERIFIED</span> — Conflicting qa
+across files, until the engineer confirms which value governs</li>
+</ul>
+<p>Preliminary review aid only — final design remains with the
+responsible engineer. Built by Eng. Omar Kamel for Archil Holiday
+Hackathon &amp; Merry Shipmas, December 2026.</p>
+</div>
+<script>
+// Pure checker: returns {status:'NOT_VERIFIED'|'COMPLETE', problems:[...]}.
+// It can never return PASS; COMPLETE only means values are present and
+// uncontradicted, so the CLI design check may proceed.
+function checkInputs(t){
+  const problems=[];
+  const num='(-?\\d+(?:\\.\\d+)?)';
+  const lines=t.split(/\r?\n/);
+  // A load line starts with a load-case token. Spec fields are read
+  // only from non-load lines, and each label must be a whole token
+  // with its value right after it on that line (owner review
+  // 2026-12-12): 'discover 75 mm' is not cover, 'LL qa=500' is not
+  // bearing capacity, and 'DL Fy=325' does not make steel fy present.
+  const LOAD_START=/^\s*[-*•]?\s*(?:DL|CL|LL|LR|WL\d|WR\d|WE\d|SEIS_[LR]|T\d|dead load|live load|حمل ميت|حمل حي)(?=[\s:=]|$)/i;
+  const specText=lines.filter(l=>!LOAD_START.test(l)).join('\n');
+  const LABELS=[
+    ['qaKpa','(?:qa(?:Kpa)?|allowable bearing(?: pressure)?|bearing capacity|قدرة تحمل(?: التربة)?|تحمل التربة)'],
+    ['fcMpa',"(?:f'c|fc(?:Mpa)?|concrete strength|مقاومة الخرسانة)"],
+    ['fyMpa','(?:fy(?:Mpa)?|steel yield|yield strength|مقاومة الحديد)'],
+    ['coverMm','(?:concrete cover|cover(?:Mm)?|الغطاء(?: الخرساني)?)'],
+    ['foundingDepthMm','(?:founding[\\s_-]*depth(?:Mm)?|foundation depth|عمق التأسيس)'],
+  ];
+  for(const [name,label] of LABELS){
+    const bound='(?<![A-Za-z0-9_])'+label+'(?![A-Za-z0-9_])';
+    const vals=[...specText.matchAll(
+      new RegExp(bound+'\\s*(?:[:=]|is)?\\s*'+num,'gi'))]
+      .map(m=>parseFloat(m[1]));
+    if(!vals.length){
+      problems.push(new RegExp(bound,'i').test(specText)
+        ? name+': name present but no numeric value (blank is not zero)'
+        : name+': missing');
+      continue;
+    }
+    if(vals.some(v=>!(v>0))) problems.push(name+': value must be > 0');
+    const distinct=[...new Set(vals)];
+    if(distinct.length>1)
+      problems.push(name+': contradictory values '+distinct.join(' vs ')+
+                    ' — engineer must confirm which governs');
+  }
+  const pedBound='(?<![A-Za-z0-9_])(?:pedestal|رقبة)(?![A-Za-z0-9_])';
+  if(!new RegExp(pedBound+'\\s*:?\\s*\\d+\\s*[x×]\\s*\\d+','i').test(specText))
+    problems.push(new RegExp(pedBound,'i').test(specText)
+      ? 'pedestal: name present but no dimensions (e.g. pedestal 650x650)'
+      : 'pedestal: missing');
+  const ALIAS={DL:'(?:DL|dead load|حمل ميت)',LL:'(?:LL|live load|حمل حي)'};
+  const loadStart=c=>new RegExp(
+    '^\\s*[-*•]?\\s*'+(ALIAS[c]||c)+'(?=[\\s:=]|$)','i');
+  const loadPresent=c=>lines.some(l=>loadStart(c).test(l));
+  const loadFy=c=>{
+    for(const line of lines){
+      if(!loadStart(c).test(line)) continue;
+      const m=line.match(new RegExp('\\bfy\\b\\s*[:=]?\\s*'+num,'i'))
+        ||line.match(new RegExp(
+          '^\\s*[-*•]?\\s*'+(ALIAS[c]||c)+'\\s*[:=]\\s*'+num,'i'));
+      if(m) return parseFloat(m[1]);
+    }
+    return null;};
+  if(loadFy('DL')===null)
+    problems.push(loadPresent('DL')
+      ? 'loads.DL.fy: DL present but vertical load blank (missing ≠ zero)'
+      : 'loads.DL.fy: missing');
+  if(loadPresent('LL')&&loadFy('LL')===null)
+    problems.push('loads.LL.fy: LL present but vertical load blank (missing ≠ zero)');
+  return {status: problems.length?'NOT_VERIFIED':'COMPLETE', problems};
+}
+const EXAMPLES={
+ complete:"qa = 170 kPa\nf'c = 30 MPa\nfy = 420 MPa\ncover = 75 mm\nfounding depth = 1000 mm\npedestal 650x650 mm\nDL Fy=325.133\nLL Fy=508.356",
+ names:"qa\nf'c\nfy\ncover\nfounding depth\npedestal\nDL",
+ conflict:"qa = 170 kPa\nqa = 120 kPa\nf'c = 30 MPa\nfy = 420 MPa\ncover = 75 mm\nfounding depth = 1000 mm\npedestal 650x650 mm\nDL Fy=325.133",
+ emptyLL:"qa = 170 kPa\nf'c = 30 MPa\nfy = 420 MPa\ncover = 75 mm\nfounding depth = 1000 mm\npedestal 650x650 mm\nDL Fy=325.133\nLL Fy="
+};
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function runCheck(){
+  const r=checkInputs(document.getElementById('in').value);
+  document.getElementById('out').innerHTML = r.problems.length
+    ? '<p class="nv">⚠️ NOT VERIFIED — '+r.problems.map(esc).join('<br>⚠️ ')+'</p>'
+    : '<p class="info">ℹ️ All required inputs present with values and no '+
+      'contradictions detected. This is NOT a PASS — run the CLI for the '+
+      'full footing design check.</p>';
+}
+function example(k){
+  document.getElementById('in').value=EXAMPLES[k];
+  runCheck();
+}
+</script>
+</main></body></html>
