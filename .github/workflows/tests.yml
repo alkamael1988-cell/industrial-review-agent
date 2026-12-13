@@ -37,6 +37,7 @@ jobs:
           open("bad.json", "w").write(json.dumps({"bMm": "abc"}))
           p = subprocess.run([sys.executable, "-m",
                               "industrial_review_agent", "bad.json"],
-                             capture_output=True, text=True)
+                             capture_output=True, text=True,
+                             encoding="utf-8", errors="replace")
           assert "NOT_VERIFIED" in p.stdout, p.stdout + p.stderr
           assert "Traceback" not in p.stderr, p.stderr
