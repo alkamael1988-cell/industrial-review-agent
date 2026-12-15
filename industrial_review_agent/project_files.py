@@ -31,6 +31,15 @@ LOAD_CASES = ("SEIS_L", "SEIS_R", "DL", "LR", "CL", "WL1", "WL2",
               "WR1", "WR2", "WE1", "WE2", "T1", "T2", "LL")
 COMPONENTS = ("fx", "fy", "fz", "mx", "my", "mz")
 
+# Resource limits for files arriving from third parties (contractors,
+# steel suppliers). A file/stream over a limit is skipped or truncated
+# AND recorded as a gap, so the verdict stays NOT_VERIFIED — a partial
+# read must never look like a complete one.
+MAX_INPUT_FILE_BYTES = 50 * 1024 * 1024      # any single project file
+MAX_PDF_STREAM_BYTES = 20 * 1024 * 1024      # one decompressed stream
+MAX_PDF_TOTAL_STREAM_BYTES = 50 * 1024 * 1024  # all streams in one PDF
+MAX_EXTRACTED_TEXT_CHARS = 10 * 1024 * 1024  # text handed to the parser
+
 # canonical field -> (aliases, unit note). Aliases matched case-insensitively
 # in CSV keys and in "label = value" / "label: value" text lines.
 FIELD_ALIASES: dict[str, tuple[str, ...]] = {
@@ -186,7 +195,11 @@ def _to_float(s: str):
 
 # ---------------------------------------------------------------- PDF text
 def pdf_text(path: Path) -> tuple[str, str]:
-    """Return (text, method). Empty text = scanned/encrypted, reported."""
+    """Return (text, method). Empty text = scanned/encrypted, reported.
+
+    A method containing "truncated" means a resource limit cut the
+    read short; callers must treat the source as NOT_VERIFIED.
+    """
     exe = shutil.which("pdftotext")
     if exe:
         try:
@@ -194,21 +207,59 @@ def pdf_text(path: Path) -> tuple[str, str]:
                                  capture_output=True, timeout=60)
             text = out.stdout.decode("utf-8", "replace")
             if text.strip():
+                if len(text) > MAX_EXTRACTED_TEXT_CHARS:
+                    return (text[:MAX_EXTRACTED_TEXT_CHARS],
+                            "pdftotext (truncated at "
+                            f"{MAX_EXTRACTED_TEXT_CHARS} chars)")
                 return text, "pdftotext"
         except (OSError, subprocess.TimeoutExpired):
             pass
-    return _pdf_text_builtin(path.read_bytes()), "builtin"
+    text, truncated = _pdf_text_builtin_limited(
+        path.read_bytes(), MAX_PDF_STREAM_BYTES,
+        MAX_PDF_TOTAL_STREAM_BYTES)
+    if truncated:
+        return text, "builtin (truncated at stream size limit)"
+    return text, "builtin"
 
 
 def _pdf_text_builtin(data: bytes) -> str:
     """Minimal extractor: FlateDecode streams, Tj/TJ/'/\" text operators."""
+    return _pdf_text_builtin_limited(data)[0]
+
+
+def _pdf_text_builtin_limited(
+        data: bytes,
+        max_stream_bytes: int = MAX_PDF_STREAM_BYTES,
+        max_total_bytes: int = MAX_PDF_TOTAL_STREAM_BYTES,
+) -> tuple[str, bool]:
+    """Bounded extractor. Returns (text, truncated).
+
+    Decompression is capped per stream and in total, so a small
+    malicious PDF cannot expand into unbounded memory use
+    (decompression bomb). Anything cut short sets truncated=True.
+    """
     chunks: list[str] = []
+    truncated = False
+    budget = max_total_bytes
     for m in re.finditer(rb"stream\r?\n(.*?)endstream", data, re.S):
+        if budget <= 0:
+            truncated = True
+            break
+        limit = min(max_stream_bytes, budget)
         blob = m.group(1)
         try:
-            blob = zlib.decompress(blob)
+            obj = zlib.decompressobj()
+            out = obj.decompress(blob, limit + 1)
+            if len(out) > limit or obj.unconsumed_tail:
+                truncated = True
+                out = out[:limit]
+            blob = out
         except zlib.error:
-            pass
+            # Uncompressed (or corrupt) stream: cap it the same way.
+            if len(blob) > limit:
+                truncated = True
+                blob = blob[:limit]
+        budget -= len(blob)
         for s in re.findall(rb"\((?:\\.|[^\\()])*\)\s*(?:Tj|'|\")", blob):
             chunks.append(_unescape_pdf(s[1:s.rfind(b")")]))
         for arr in re.findall(rb"\[(.*?)\]\s*TJ", blob, re.S):
@@ -216,7 +267,11 @@ def _pdf_text_builtin(data: bytes) -> str:
                      for p in re.findall(rb"\((?:\\.|[^\\()])*\)", arr)]
             if parts:
                 chunks.append("".join(parts))
-    return "\n".join(c for c in chunks if c.strip())
+    text = "\n".join(c for c in chunks if c.strip())
+    if len(text) > MAX_EXTRACTED_TEXT_CHARS:
+        truncated = True
+        text = text[:MAX_EXTRACTED_TEXT_CHARS]
+    return text, truncated
 
 
 def _unescape_pdf(b: bytes) -> str:
@@ -809,6 +864,20 @@ def read_project_files(paths) -> ProjectData:
         if not path.exists():
             data.warnings.append(f"{source}: file not found")
             continue
+        try:
+            size = path.stat().st_size
+        except OSError as e:
+            data.warnings.append(f"{source}: cannot stat file: {e}")
+            data.gaps.append(f"{source}: unreadable — NOT_VERIFIED")
+            continue
+        if size > MAX_INPUT_FILE_BYTES:
+            data.warnings.append(
+                f"{source}: file is {size} bytes, over the "
+                f"{MAX_INPUT_FILE_BYTES}-byte limit — skipped")
+            data.gaps.append(
+                f"{source}: oversized file skipped, contents not "
+                "reviewed — NOT_VERIFIED")
+            continue
         kind = PARSERS.get(path.suffix.lower())
         if kind is None:
             data.warnings.append(
@@ -817,6 +886,10 @@ def read_project_files(paths) -> ProjectData:
             continue
         if kind == "pdf":
             text, method = pdf_text(path)
+            if "truncated" in method:
+                data.gaps.append(
+                    f"{source}: PDF read truncated at a size limit, "
+                    "contents only partially reviewed — NOT_VERIFIED")
             before = len(data.extracted)
             parse_text(text, source, data)
             got = [e.field for e in data.extracted[before:]
